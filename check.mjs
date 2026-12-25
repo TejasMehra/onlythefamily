@@ -1,8 +1,22 @@
 import {chromium} from 'playwright'
-let b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1024,height:640}})
+import assert from 'node:assert/strict'
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+for(const [width,height] of [[1100,720],[390,844]]){
+const p=await b.newPage({viewport:{width,height},hasTouch:width<500})
+p.setDefaultTimeout(12000)
 p.on('pageerror',console.error);p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
-await p.goto('http://localhost:4173/')
-await p.waitForTimeout(1100)
-async function snap(n){await p.screenshot({path:'/tmp/otf'+n+'.jpg'})}
-await snap(0);await p.click('#start');await p.click('#next');await p.waitForTimeout(3600);await snap(1)
-await p.setViewportSize({width:390,height:844});await p.waitForTimeout(500);await snap(2);await p.keyboard.press('s');await snap(3);await b.close()
+await p.goto(process.argv[2]||'http://localhost:4173/',{waitUntil:'networkidle',timeout:60000})
+const snap=n=>p.screenshot({path:'/tmp/new'+width+n+'.jpg'})
+await snap('a');await p.click('#start')
+let rec=await p.locator('#record').boundingBox()
+await p.mouse.move(rec.x+20,rec.y+10);await p.mouse.down()
+await p.waitForFunction(()=>document.querySelector('#alert').textContent==='Seal now!')
+await p.mouse.up();await snap('b')
+if(width<500)await p.tap('#slam');else await p.keyboard.press('Space')
+console.log(await p.textContent('#alert'))
+await p.waitForFunction(()=>document.querySelector('#alert').textContent.includes('Blocked'))
+assert.ok(await p.locator('#world canvas').count())
+await p.close()
+}
+}finally{await b.close()}

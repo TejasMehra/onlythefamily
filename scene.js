@@ -3,7 +3,7 @@ const renderer=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new
 document.querySelector('#world').append(renderer.domElement)
 const target=new T.WebGLRenderTarget(1,1,{samples:2})
 function resize(){
- let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,1.7,2000/w)
+ let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,1.5,1800/w,1600/h)
  renderer.setPixelRatio(d);renderer.setSize(w,h);target.setSize(Math.floor(w*d),Math.floor(h*d))
  cam.aspect=w/h;cam.updateProjectionMatrix()
 }
@@ -30,9 +30,14 @@ oval(torso,0,.532,-.065,.18,.102,.13)
 oval(torso,0,.16,0,.216,.218,.15)
 const hood=oval(head,0,.05,-.037,.16,.18,.155)
 const hair=Array.from({length:15},(_,i)=>oval(head,.115*Math.sin(i*.419),.018,.127*Math.cos(i*.419)-.02,.024,.11+.075*Math.sin(i*3.45),.031))
+for(let i=0;i<7;i++){
+ const rib=oval(torso,0,.18+i*.044,.052,.215+.012*Math.sin(i*.65),.024,.131)
+ rib.rotation.x=-.21
+}
+oval(head,0,-.038,.135,.047,.081,.009,new T.MeshBasicMaterial({color:0x000000}))
 let eyes=new T.MeshBasicMaterial()
 let limbs=[-1,1].map(s=>{
- oval(head,s*.046,.047,.139,.011,.005,.006,eyes)
+ oval(head,s*.046,.047,.139,.018,.012,.016,eyes)
  let arm=joint(torso,s*.19,.45),elbow=joint(arm,0,-.32),leg=joint(root,s*.1,.94),knee=joint(leg,0,-.447)
  oval(arm,0,-.116,0,.087,.226,.091);oval(elbow,0,-.119,0,.067,.192,.068)
  oval(elbow,0,-.325,0,.044,.084,.052)
@@ -85,7 +90,7 @@ void main(){
  vec4 refl=texture2D(actor,vec2(q.x,2.*feet-q.y)+flow*.004);
  col=mix(col,refl.rgb,.88*refl.a*mirror*step(q.y,feet)*smoothstep(.03,.1,q.y));
  col=mix(col,b.rgb,b.a);
- col+=uvLight*vec3(.16,.09,.34)*exp(-length((p-.5)*vec2(4.,2.)));
+ col+=uvLight*vec3(.21,.018,.008)*exp(-length((p-.5)*vec2(4.,2.)));
  }
  col+=ring*wet*.65;
  if(chapter>1.5)col=mix(col,col.bgr,.58);
@@ -97,7 +102,7 @@ void main(){
  col*=smoothstep(.266,.27,s);
  }
  float flick=hash(vec2(floor(t*12.),4.));
- col*=.97+.055*sin(t*5.)+.055*flick-step(.957,flick)*.39;
+ col*=.93+.055*sin(t*5.)+.055*flick-step(.957,flick)*.39;
  if(attack>.5 && shock>.04)col=mix(col,texture2D(echo,(p-.5)*(.74+shock*.25)+.5).rgb,smoothstep(.04,.34,shock));
  col+=shock*vec3(.42,.026,.012);
  col*=1.12-.83*dot(v-.5,v-.5);
@@ -108,17 +113,21 @@ export function render(t,state){
  let {play,door,progress,uv,shock,monster,missing}=state
  hood.visible=[2,4,7].includes(state.id);hair.forEach(h=>h.visible=[0,1,3,5].includes(state.id))
  let phase=progress*25, walk=Math.min(1,(1-progress)*9)
- root.position.set(.035*Math.sin(phase),.018*Math.cos(2*phase),-8+progress*4.35+shock*2.5)
+ root.position.set(.083*Math.sin(phase),.038*Math.cos(2*phase),-10+progress*8.65)
+ root.rotation.y=.11*Math.sin(t*6)
+ torso.rotation.x=.38+progress*.47
+ head.rotation.x=-torso.rotation.x
+ head.scale.set(1.17,1.36,1.24)
  torso.rotation.y=.12*Math.cos(phase)
- head.rotation.z=monster&&uv?1.12:.065*Math.sin(t)
- torso.scale.y=monster&&uv?1.35:1
- eyes.color.set(uv&&monster?0xff3311:0x101214)
- flash.intensity=uv?3:0
+ head.rotation.z=uv?.76*Math.sin(t*16):.3*Math.sin(t*2)
+ torso.scale.y=1.38
+ eyes.color.set(uv?0xffffff:0xff270a)
+ flash.intensity=uv?1.25:.2
  for(let {arm,elbow,leg,knee,s} of limbs){
  let a=Math.sin(phase)*s*walk
  leg.rotation.x=a*.39-.08;knee.rotation.x=Math.max(0,s*Math.cos(phase))*.64*walk
- arm.rotation.x=-a*.35+.13;arm.rotation.z=s*(.14+.03*Math.cos(t))
- elbow.rotation.x=-.25;arm.scale.y=monster&&uv?1.48:1
+ arm.rotation.x=-a*.68-.28-(uv?1.6:0);arm.rotation.z=s*(.33+.13*Math.cos(t*4))
+ elbow.rotation.x=-.25;arm.scale.y=1.86
  }
  u.focus.value+=((state.focus?1:0)-u.focus.value)*.14
  u.aim.value.lerp(pointer,.05)

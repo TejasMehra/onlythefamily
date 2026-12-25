@@ -1,19 +1,29 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>ONLYTHEFAMILY • OTF</title></head><body>
-<div id="world"></div><div id="shade"></div>
-<header><b>OTF<span>///</span></b><small>CHICAGO &nbsp; / &nbsp; IL &nbsp; + &nbsp; 2019</small><div></div><button id="sound">◖)) &nbsp; AUDIO ON</button><button id="pause" hidden>Ⅱ</button></header>
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090807"><link rel="icon" href="data:,">
+<title>OTF — Only The Family</title></head>
+<body>
+<div id="world"></div><div id="dust"></div>
+<header><b>OTF <sup>®</sup></b><div class="ticks"></div><span id="top">CHICAGO &nbsp; / &nbsp; 2019</span><button id="sound">◖)) SOUND ON</button><button id="pause" hidden>Ⅱ</button></header>
 <main id="home">
-<label><i></i> LAKEFRONT STUDIOS &nbsp; / &nbsp; 03:33 AM</label>
-<h1>ONLY<span>THE</span><br>FAMILY</h1>
-<button class="hot" id="start">ENTER THE LIFT <em>⟶</em></button>
-<button id="guide">＋ &nbsp; FIELD MANUAL</button>
-<footer>01 &nbsp; / &nbsp; THE FLOOD &nbsp; ━━━━━ &nbsp; SURVIVAL HORROR</footer>
+<div class="cover">
+<div class="eyebrow">VOL. 01 &nbsp; // &nbsp; THE LOST TAPES</div>
+<h1>OTF</h1><div class="script">Only The Family</div>
+<p>Four tapes. One way out.<br>It moves when the music plays.</p>
+<button id="start"><i>▶</i> PLAY TAPE <em>↵</em></button>
+<button id="guide">HOW TO SURVIVE</button>
+</div>
+<div class="bottom"><span>HEADPHONES RECOMMENDED</span><span>FLASHING LIGHTS &nbsp; / &nbsp; JUMP SCARES</span></div>
 </main>
 <section id="game" hidden>
-<div id="status"></div>
-<article><label><i></i> CAM 03 &nbsp;•&nbsp; LIVE</label><div id="face"></div><h2 id="name"></h2><div id="tag"></div><div id="pulse"><canvas id="wave"></canvas></div></article>
-<aside><label>SESSION LOG</label><div id="log"></div><p id="note"></p><button id="water">WATER CAM</button></aside>
-<div id="bottom"><div id="line"></div><div id="track"><div id="bar"></div></div>
-<nav><button id="deny" class="hot">SEAL <kbd>A</kbd></button><button id="scan">UV <kbd>S</kbd></button><button id="allow">ADMIT <kbd>D</kbd></button></nav></div>
+<div class="hud"><span id="health"></span><span id="score"></span></div>
+<div id="console">
+<div id="alert" aria-live="polite"></div>
+<div class="deck">
+<div id="label"><b id="side">A</b><span id="track"></span><span id="pct"></span></div>
+<div id="spools"><i></i><canvas id="wave" width="640" height="72"></canvas><i></i></div>
+<nav><button id="record"><i>●</i> REC <small>HOLD · D</small></button><button id="slam">▶◀ SEAL <small>SPACE</small></button></nav>
+</div></div>
 </section>
-<dialog id="panel"><label id="kicker"></label><h2 id="title"></h2><div id="body"></div><button class="hot" id="next"></button><button id="quit">RETURN TO TITLE</button></dialog>
+<dialog id="panel"><div class="eyebrow" id="kicker"></div><h2 id="title"></h2><div id="copy"></div><button id="next"></button><button id="back">EJECT TAPE</button></dialog>
 <script type="module" src="./game.js"></script></body></html>
