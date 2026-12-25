@@ -1,4 +1,5 @@
-import {face,crew,hide} from './cast.js'
+import {crew} from './runner.js'
+import {face,hide} from './cast.js'
 import {software} from './software.js'
 import * as T from 'three'
 
@@ -72,14 +73,17 @@ for(const side of [-1,1])for(let i=0;i<3;i++){
   tendon(hand,[[x,0,.03],[x*1.3,.018,.13],[x*1.68,-.021,.20-Math.abs(x)]],.014)
   shape(hand,bone,x*1.68,-.035,.225-Math.abs(x),.012,.079,.012,cone).rotation.x=2.03
  }
- legs.push((phase,sway,reach)=>{
+ legs.push((phase,sway,reach,clear)=>{
   const angle=phase+PI*(i+(side>0?1:0)),lift=Math.max(0,Math.sin(angle))
   const origin=new V(side*(.28-.046*i),sway-.1*i,.07-.26*i)
   const claw=new V(side*(.59+.21*Math.sin(i*1.5)),.045+lift*.21,.63-.68*i+.278*Math.cos(angle))
   if(!i){claw.y+=reach*(1.04+.09*side);claw.z+=.19*reach;claw.x*=1-reach*.48}
+  const tuck=side===clear.side?clear.amount:0
+  claw.x*=1-.72*tuck
+  claw.z-=tuck*.31
   // Two-link IK with an outward bend pole.
   const d=claw.clone().sub(origin),len=d.length();d.normalize()
-  const pole=new V(side,1.35,.06);pole.addScaledVector(d,-d.dot(pole)).normalize()
+  const pole=new V(side*(1-tuck*.64),1.1-tuck*.9,-.18-tuck*.9);pole.addScaledVector(d,-d.dot(pole)).normalize()
   const upper=.74,lower=.93,mid=(upper*upper-lower*lower+len*len)/(2*len)
   const jointPos=origin.clone().addScaledVector(d,mid).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-mid*mid)))
   a(origin,jointPos);b(jointPos,claw);elbow.position.copy(jointPos);hand.position.copy(claw)
@@ -103,13 +107,13 @@ export function creature(g,t,look){
   }catch{cpu=true}
  }
  const atDoor=['jam','breach','title'].includes(g.phase),death=g.phase==='death'
- const distance=death?Math.max(.987,3.42-g.t*5.6):atDoor?1.27:g.depth
+ const distance=death?Math.max(1.32,3.42-g.t*5.6):atDoor?1.27:g.depth
  root.visible=g.visible||atDoor||death
  const occupied=runners(g,t)
  if(!root.visible&&!occupied)return null
  const x=atDoor||death||!g.visible?.5:g.target.x
  const phase=atDoor?t*.9:(6.4-distance)*6.4
- const sway=1.109+Math.sin(phase*2)*.036+.013*Math.sin(t*3.4)
+ const sway=1.121+Math.sin(phase*2)*.036+.013*Math.sin(t*3.4)
  root.position.set((x-.5)*.96*(distance-.4),0,-distance)
  root.rotation.y=(.5-x)*.52
  body.position.y=sway
@@ -118,7 +122,9 @@ export function creature(g,t,look){
   (.5-x)*.8+look*.13+Math.sin(t*2.3)*.112,
   .14*Math.sin(t*1.12)+.13*Math.sin(t*.51)+(g.stage===3?-.51:.16))
  skull.morphTargetInfluences[0]=.35+.19*Math.sin(t*5)+.124*g.stage
- for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.1-distance)))
+ const riderZ=occupied?(g.times[g.rescued]-g.elapsed)*2.6+.04:99
+ const clear={side:(g.person+g.rescued)%2?1:-1,amount:Math.max(0,Math.min(1,2.1-Math.abs(distance-riderZ)))}
+ for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.1-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)
  key.intensity=1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)
  ambient.intensity=1.13

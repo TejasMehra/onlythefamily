@@ -3,3 +3,5 @@ dist/
 source/
 *.zip
 .DS_Store
+
+public/local/

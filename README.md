@@ -1,19 +1,19 @@
-# Only The Family • Last Ride
+# OTF • Last Ride — local edition 5
 
-A first-person elevator survival game with an articulated 3D crawler, six inverse-kinematic limbs, layered photographic environments and a software mesh renderer for systems without WebGL2. Contains flashes, sudden sounds, jump scares and camera motion.
+Double-click **Play Last Ride.command** on this Mac. It serves the build only on loopback and opens your browser. Close its terminal when you finish. For development use `npm run dev`. Run `npm run build` after editing the source.
 
-Hold CALL or W to guide your crew. The crawler speeds up while you call. Release to slow it down. Tap or click its mask to repel it. Each rescue restores a flash, up to four. Your first point-blank defense per landing refunds a charge while people are waiting. Press CLOSE or Space when the last person is in. Closing early abandons stragglers. If the doors jam, hit CLOSE three times. Escape pauses.
+This revision is local. Leave the previous GitHub Pages build in docs unchanged. The private asset pack under public/local and its compiled copy under dist/local are intentionally excluded from version control. Keep them on this computer. The launcher needs Node, the installed dependencies and the local pack.
 
-Quick closes within 1.15 seconds of the last rescue stack a 75-point bonus per link. Each third link restores one flash. Daily runs use the UTC date as a seed. Scores stay in the browser.
+## Play
 
-The two drill instrumentals are original. Chapter titles reference King Von and Lil Durk. The game does not include their recordings or imply endorsement. My Track uses a local object URL for playback on the player's device.
+Hold CALL or W to draw your crew toward the elevator. Calling accelerates the crawler. Release to slow it down. Tap or click its face to repel it. The first point-blank hit at each stop refunds a charge while someone is still running. A rescue restores a flash. Close immediately or press Space when everyone is inside. If the doors jam, hit Close three more times. Escape pauses.
 
-Run `npm ci` and `npm run dev` for development. Run `npm test` to simulate the game and `node campaign.mjs` for an accelerated touch playthrough in Chrome. After `npm run build`, use `npx vite preview --port 4173` and run `node check.mjs` separately for the opening encounter on two screen sizes. Run `node live.mjs` to check the deployed version.
+Consecutive closes within 1.15 seconds of the last rescue earn a growing score bonus. Every third quick close restores one flash. Daily runs use the UTC date. The best scores and chosen audio stay on your device. Use headphones at a comfortable volume. Includes flashes, jump scares and camera movement.
 
-## Checkpoints and publishing
+## Local assets
 
-Keep source on the private main branch. Commit and push each tested milestone with a descriptive message. The public site at https://tejasmehra.github.io/onlythefamily/ serves only the generated docs directory. Everything under public is shipped to players.
+The rigged character is the [3DPeople free Vivian scan](https://3dpeople.com/en/free-3dpeople/) with original runtime animation and material variations. One scan is reused. See [3DPeople terms](https://3dpeople.com/en/terms-and-conditions/). To recover the pack from the original free rigged sample, extract the FBX and tex archives. Run `node prepare-scan.mjs /path/to/30017_w_Vivian.fbx`. Put the D and N textures and the Tshirt, Pant and Hair masks in public/local as diffuse.jpg, normal.jpg, shirt.jpg, jeans.jpg and hair.jpg. Use 4096px diffuse and 2048px remaining maps.
 
-Run `npm run release` to test, build, refresh docs and recreate the local ZIP on macOS. Inspect the staged changes, commit docs as a separate release checkpoint, push main and verify the live build. To restore a known release, restore docs from its release commit and push a new commit. Never edit generated files directly.
+The two original drill instrumentals are separate from the written King Von and Lil Durk references. My Track plays a local file while the page stays open.
 
-If Xcode blocks Git on this Mac, run `export DEVELOPER_DIR=/Library/Developer/CommandLineTools` in the current shell first.
+Run `npm test` for logic, `node campaign.mjs` for an accelerated daily campaign and `node inspect.mjs` to capture staged depth checks. After a production build, use `npx vite preview --host localhost --port 4173` and run `node check.mjs`. Set CPU=1 to exercise the software path.

@@ -1,13 +1,13 @@
 {
   "name": "onlythefamily",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "node test.mjs",
     "dev": "vite",
     "build": "vite build --base=./",
-    "release": "npm test && npm run build && node release.mjs"
+    "release": "npm test && npm run build"
   },
   "keywords": [],
   "author": "",

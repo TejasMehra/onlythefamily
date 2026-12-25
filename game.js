@@ -1,3 +1,4 @@
+import '@fontsource/anton/latin-400.css'
 import '@fontsource/unifrakturcook/latin-700.css'
 import '@fontsource/pirata-one/latin-400.css'
 import '@fontsource/permanent-marker/latin-400.css'
@@ -86,7 +87,7 @@ function event(m){
  if(m==='bang'||m==='sealed')tone(114,21,.55,.64,'triangle')
  if(m==='death'){tone(61,20,1.9,.8);play('caught',.88)}
 }
-const help='<strong>1 · HOLD CALL</strong> or W to bring your crew in. Fill the bar for each person. Calling draws the crawler closer.<br><br><strong>2 · TAP THE CRAWLER</strong> to flash it. Aim for the mask. Each rescue restores a flash. The first point-blank hit per stop is free.<br><br><strong>3 · CLOSE</strong> or Space when everyone’s in. Leave early if you have to. If the doors jam, hit Close three times.'
+const help='<strong>1 · HOLD CALL</strong> or W to bring your crew in. Fill the bar for each person. Calling draws the crawler closer.<br><br><strong>2 · TAP THE CRAWLER</strong> to flash it. Aim for the face. Each rescue restores a flash. The first point-blank hit per stop is free.<br><br><strong>3 · CLOSE</strong> or Space when everyone’s in. Leave early if you have to. If the doors jam, hit Close three times.'
 function modal(label,title,copy,cta,action){
  $('label').textContent=label;$('heading').textContent=title;$('copy').innerHTML=copy
  $('next').textContent=cta;$('next').onclick=()=>{panel.close();action()}
@@ -94,7 +95,7 @@ function modal(label,title,copy,cta,action){
 }
 function title(){
  panel.close();ride=null;ended=false;preview=false;$('preview').textContent='▶';music.pause();base.pause();ac?.suspend()
- $('address').textContent='SOUTH SIDE  /  CHICAGO'
+ $('address').textContent='CHICAGO, IL  /  03:16 AM'
  $('chapter').hidden=true;$('home').hidden=$('foot').hidden=false;$('hud').hidden=$('pause').hidden=true
  document.body.className=''
 }
@@ -119,12 +120,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 function finish(){
  ended=true;$('chapter').hidden=true;music.pause()
  const g=ride,dead=g.phase==='death'
- const key='lastRide4'+(daily?g.seed:'best')
+ const key='lastRide5'+(daily?g.seed:'best')
  let best=g.score
  try{best=Math.max(+localStorage.getItem(key)||0,best);localStorage.setItem(key,String(best))}catch{}
  $('hud').hidden=$('pause').hidden=true
  let name=dead?'It got in.':g.saved===11?'Everyone out.':g.saved?'Ground floor.':'Empty lift.'
- let story=dead?(g.ride?'Flash the mask when it pries the doors apart.':g.press>0?'The doors jammed. Press Close three more times.':'Tap the crawler before it reaches the lift. Release CALL to slow it down.'):g.saved===11?'Eleven people step out. The empty lift goes back up to nine.':(11-g.saved)+' still upstairs. The call light comes back on.'
+ let story=dead?(g.ride?'Flash its face when it pries the doors apart.':g.press>0?'The doors jammed. Press Close three more times.':'Tap the crawler before it reaches the lift. Release CALL to slow it down.'):g.saved===11?'Eleven people step out. The empty lift goes back up to nine.':(11-g.saved)+' still upstairs. The call light comes back on.'
  modal((daily?'DAILY':'SHIFT')+' / '+g.score+' PTS / BEST '+best,name,story+'<br><br>'+g.saved+' of 11 aboard · '+g.perfect+' close calls',daily?'RETRY TODAY':'RIDE AGAIN',()=>begin(daily))
 }
 function close(){if(ride&&!panel.open&&!ended)ride.close()}
@@ -164,15 +165,15 @@ function caption(g){
   case 'open':
    if(!missing)return 'Crew inside • Press CLOSE now'
    if(!g.film&&g.visible)return 'No flashes • CLOSE to escape'
-   if(g.visible&&g.stage>=2&&!g.pending)return 'TAP THE MASK • Flash it now!'
+   if(g.visible&&g.stage>=2&&!g.pending)return 'TAP ITS FACE • Flash it now!'
    if(until>t)return feedback
-   if(!g.calling)return 'Hold CALL to bring them in'
+   if(!g.calling)return 'Hold CALL to guide the runner'
    if(g.visible)return 'Tap the crawler to flash it'
    return 'Keep holding CALL'
   case 'closing':return g.banked?'Quick close ×'+g.chain+'  +'+g.chain*75:'Closing doors'
   case 'sealed':return g.banked&&g.chain%3===0?'Triple chain • Flash restored':missing?missing+' left on floor '+g.floor:g.rescued+' rescued  /  '+g.streak+' floor streak'
   case 'jam':return 'Jammed! Hit CLOSE × '+g.press
-  case 'breach':return 'TAP THE MASK • Flash it!'
+  case 'breach':return 'TAP ITS FACE • Flash it!'
   default:return ''
  }
 }
@@ -181,7 +182,7 @@ function hud(g){
  const open=g.phase==='open',atLift=open||g.phase==='opening'
  const danger=g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2
  music.volume+=( (danger?.065:g.calling?.43:.23)-music.volume)*.11
- $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'
+ $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'+(g.chain>1?'  ×'+g.chain:'')
  const line=caption(g)
  if($('line').textContent!==line)$('line').textContent=line
  $('count').textContent=g.saved+'/11'

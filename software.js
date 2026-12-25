@@ -3,28 +3,45 @@ import {Matrix4,Vector3} from 'three'
 const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
 canvas.width=420;canvas.height=438
 const vp=new Matrix4(),m=new Matrix4(),a=new Vector3(),b=new Vector3(),d=new Vector3()
+const samples=new WeakMap()
+function albedo(tex){
+ if(!samples.has(tex)){
+  const node=document.createElement('canvas');node.width=node.height=512
+  const ctx=node.getContext('2d')
+  ctx.drawImage(tex.image,0,0,512,512)
+  samples.set(tex,ctx.getImageData(0,0,512,512).data)
+ }
+ return samples.get(tex)
+}
 function project(mesh,triangles){
  const geo=mesh.geometry,idx=geo.index,position=geo.attributes.position
  if(!idx)return
  const mat=mesh.material
  m.multiplyMatrices(vp,mesh.matrixWorld)
- const verts=[]
+ const verts=[],skinned=[],uv=geo.attributes.uv
+ const tex=mat.map&&uv?albedo(mat.map):null
+ function vertex(i){
+  if(!skinned[i])skinned[i]=mesh.getVertexPosition(i,new Vector3())
+  return skinned[i]
+ }
  function point(i){
-  if(!verts[i])verts[i]=new Vector3().fromBufferAttribute(position,i).applyMatrix4(m)
+  if(!verts[i])verts[i]=vertex(i).clone().applyMatrix4(m)
   return verts[i]
  }
- const {widthSegments:w,heightSegments:h}=geo.parameters
+ const {widthSegments:w,heightSegments:h}=geo.parameters||{}
  function triangle(i,j,k){
   const v=point(i),u=point(j),q=point(k)
   if(v.z>1||q.z>1||u.z>1)return
   a.subVectors(u,v);b.subVectors(q,v);d.crossVectors(a,b)
   if(d.z<=0)return
-  a.fromBufferAttribute(position,i);b.fromBufferAttribute(position,j);d.fromBufferAttribute(position,k)
+  a.copy(vertex(i));b.copy(vertex(j));d.copy(vertex(k))
   b.sub(a);d.sub(a);b.cross(d).transformDirection(mesh.matrixWorld)
   const diffuse=Math.max(0,b.y*.57-b.x*.68+b.z*.35)
   const edge=Math.max(0,b.y*.56+b.x*.45-b.z*.7)
-  const gray=mat.map?(mat.bumpScale<.01?154:40):null
-  const channel=(k,f,r)=>Math.min(255,Math.floor((gray??(mat.color[k]**.5*255))*(mat.isMeshBasicMaterial?1:.19+diffuse*f+edge*r)+Math.max(0,b.x)*r*26))
+  const x=Math.min(511,Math.floor(512*(uv?.getX(i)||0)))
+  const y=Math.min(511,Math.floor(512*(1-(uv?.getY(i)||0))))
+  const off=4*(x+512*y)
+  const channel=(k,f,r)=>Math.min(255,Math.floor((tex?.[off+"rgb".indexOf(k)]??(mat.color[k]**.5*255))*(mat.isMeshBasicMaterial?1:.19+diffuse*f+edge*r)+Math.max(0,b.x)*r*26))
   triangles.push([v.z+u.z+q.z,v,u,q,'rgb('+channel('r',.91,1.1)+','+channel('g',.77,.44)+','+channel('b',.66,.42)+')'])
  }
  if(w&&h&&geo.type==='SphereGeometry'){

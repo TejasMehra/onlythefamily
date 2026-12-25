@@ -1,8 +1,11 @@
+import {scanReady} from './runner.js'
+import {optics} from './optics.js'
 import {castReady} from './cast.js'
 import {creature} from './stalker.js'
-const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false})
+const screen=document.querySelector('canvas'),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{alpha:false})
+const present=optics(screen,canvas)
 const images={}
-export const ready=Promise.all([castReady,...['laundry','red','cab','door','hallway','garage'].map(n=>{
+export const ready=Promise.all([castReady,scanReady,...['laundry','red','cab','door','hallway','garage'].map(n=>{
  const img=images[n]=new Image()
  img.src='./'+n+'.jpg'
  return img.decode()
@@ -11,7 +14,7 @@ const grain=document.createElement('canvas');grain.width=grain.height=256
 const gc=grain.getContext('2d'),pixels=gc.createImageData(256,256)
 for(let i=0;i<pixels.data.length;i+=4){
  pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=Math.random()*255
- pixels.data[i+3]=16
+ pixels.data[i+3]=7
 }
 gc.putImageData(pixels,0,0)
 const noise=c.createPattern(grain,'repeat')
@@ -19,9 +22,9 @@ let W,H,unit,dx,dy,bx=0,by=0
 function size(){
  W=innerWidth;H=innerHeight
  const ratio=Math.min(2,devicePixelRatio,1920/W,1550/H)
- canvas.width=W*ratio;canvas.height=H*ratio
+ screen.width=canvas.width=W*ratio;screen.height=canvas.height=H*ratio
  c.setTransform(ratio,0,0,ratio,0,0)
- unit=Math.min(H/770,Math.max(W/1672,H/941))
+ unit=Math.min(H/766,Math.max(W/1612,H/903))
  if(W/H<.82)unit=W/715
 }
 size();addEventListener('resize',size)
@@ -88,7 +91,8 @@ function hallway(t,g,mouse){
  c.restore()
 }
 export function draw(t,game,mouse){
- const g=game||{phase:'title',floor:9,gap:.15+.014*Math.sin(t*.65),visible:true,stage:2,flash:0,target:{x:.5}}
+ if(!game)return
+ const g=game
  const travel=g.phase==='travel',danger=g.phase==='jam',quake=danger?4:travel?1.4:.12
  bx+=((mouse.x/W-.5)*15-bx)*.045;by+=((mouse.y/H-.5)*9-by)*.045
  const x=W/2-unit*836+bx+Math.sin(t*1.24)*2+quake*Math.sin(t*55)
@@ -118,9 +122,10 @@ export function draw(t,game,mouse){
  if(g.phase==='death'){
   fill(0,0,W,H,'black')
   if(g.t>.22&&g.t<1.36){
-   let s=Math.max(W,H)*(1+Math.min(.43,(g.t-.22)*2))
-   c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.5+Math.sin(t*70)*10,s,s)
+   let s=Math.max(W,H)*(1+Math.min(.16,(g.t-.22)*1.3))
+   c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.46+Math.sin(t*70)*10,s,s)
   }
  }
  c.save();c.translate(Math.random()*-255,Math.random()*-255);fill(0,0,W+256,H+256,noise);c.restore()
+ present(t,g)
 }

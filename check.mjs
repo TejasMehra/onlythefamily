@@ -20,7 +20,7 @@ for(const [width,height] of (cpu?[[390,844]]:[[1120,720],[390,844]])){
  const call=await p.locator('#call').boundingBox()
  const hold=async()=>{await p.mouse.move(call.x+20,call.y+15);await p.mouse.down()}
  if(width<500)await hold();else await p.keyboard.down('w')
- await line('TAP THE MASK');await snap(1)
+ await line('TAP ITS FACE');await snap(1)
  if(width<500)await p.mouse.up()
  await p.touchscreen.tap(width/2,height*(width<500?.49:.55))
  await line('Hit!')
