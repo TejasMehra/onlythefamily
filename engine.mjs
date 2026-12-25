@@ -7,13 +7,13 @@ export class Ride{
  constructor(seed,emit=()=>{}){
   this.seed=seed;this.emit=emit;this.rand=randomFrom(seed)
   this.calling=false;this.floor=10;this.saved=0;this.film=3;this.score=0;this.missed=0
-  this.streak=0;this.shots=0;this.perfect=0;this.gap=0;this.cool=0
+  this.chain=0;this.streak=0;this.shots=0;this.perfect=0;this.gap=0;this.cool=0
   this.phase='travel';this.t=0;this.visible=false;this.pending=0
-  this.ride=false;this.stage=0;this.pulse=0;this.flash=0
+  this.ride=false;this.stage=0;this.pulse=0;this.flash=0;this.quick=0
  }
  change(phase){this.phase=phase;this.t=0;this.emit(phase)}
  arrive(){
-  this.calling=false;this.floor--;this.started=false;this.gap=0;this.visible=false;this.pending=0;this.stage=0
+  this.calling=false;this.floor--;this.started=false;this.banked=false;this.quick=0;this.gap=0;this.visible=false;this.pending=0;this.stage=0
   this.delay=this.floor===9?.42:.18+this.rand()*.58
   this.garage=[7,4,2].includes(this.floor)
   this.total=[7,5,3].includes(this.floor)?2:1
@@ -70,12 +70,17 @@ export class Ride{
    return
   }
   if(this.phase!=='open')return
+  if(this.quick>0&&this.rescued===this.total){
+   this.chain++;this.banked=true
+   this.score+=75*this.chain
+   if(this.chain%3===0)this.film=Math.min(4,this.film+1)
+  }else this.chain=0
   this.calling=false;this.pending=0
   this.change('closing')
  }
  tick(dt){
   this.t+=dt
-  for(let k of ['cool','pulse','flash'])this[k]=Math.max(0,this[k]-dt)
+  for(let k of ['cool','pulse','flash','quick'])this[k]=Math.max(0,this[k]-dt)
   switch(this.phase){
    case 'travel':
     if(this.t>1.32){
@@ -92,7 +97,7 @@ export class Ride{
     if(!this.ride&&this.calling){
      this.elapsed+=dt
      if(this.rescued<this.total&&this.elapsed>=this.times[this.rescued]){
-      this.rescued++;if(this.rescued===this.total)this.calling=false;this.saved++;this.film=Math.min(4,this.film+1)
+      this.rescued++;if(this.rescued===this.total){this.calling=false;this.quick=1.15}this.saved++;this.film=Math.min(4,this.film+1)
       this.score+=200+this.streak*30;this.emit('board')
      }
     }

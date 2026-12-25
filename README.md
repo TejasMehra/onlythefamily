@@ -1,10 +1,12 @@
-# Do Not Let Her In • OTF
+# Only The Family • Last Ride
 
-A short first-person elevator horror game. Contains sudden sounds, flashes, jump scares and simulated head movement. Works with pointer or touch in a modern browser using Canvas 2D. Visuals use layered photographic artwork. Headphones help locate footsteps.
+A first-person elevator survival game with an articulated 3D crawler, six inverse-kinematic limbs, layered photographic environments and a software mesh renderer for systems without WebGL2. Contains flashes, sudden sounds, jump scares and camera motion.
 
-Eleven residents are waiting between floors nine and two. Tap the woman to repel her. Every person who reaches the cab restores one flash, up to four. The first point-blank hit on each landing refunds the flash. Close early to escape or wait to save everyone. Press Space or use Close. If the doors jam, hit Close three more times. Escape pauses.
+Hold CALL or W to guide your crew. The crawler speeds up while you call. Release to slow it down. Tap or click its mask to repel it. Each rescue restores a flash, up to four. Your first point-blank defense per landing refunds a charge while people are waiting. Press CLOSE or Space when the last person is in. Closing early abandons stragglers. If the doors jam, hit CLOSE three times. Escape pauses.
 
-A new shift randomizes the stops' timing and the apparition. Daily descent uses a shared UTC date seed. Personal bests are local to this browser.
+Quick closes within 1.15 seconds of the last rescue stack a 75-point bonus per link. Each third link restores one flash. Daily runs use the UTC date as a seed. Scores stay in the browser.
+
+The two drill instrumentals are original. Chapter titles reference King Von and Lil Durk. The game does not include their recordings or imply endorsement. My Track uses a local object URL for playback on the player's device.
 
 Run `npm ci` and `npm run dev` for development. Run `npm test` to simulate the game and `node campaign.mjs` for an accelerated touch playthrough in Chrome. After `npm run build`, use `npx vite preview --port 4173` and run `node check.mjs` separately for the opening encounter on two screen sizes. Run `node live.mjs` to check the deployed version.
 

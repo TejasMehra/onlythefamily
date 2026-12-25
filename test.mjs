@@ -29,3 +29,10 @@ for(let i=0;i<4000;i++){
 assert.equal(farm.phase,'death')
 assert.equal(farm.perfect,1)
 console.log('Full rescues, early exits, daily repeatability, door jams, deaths and resource limits passed')
+const hold=new Ride(2026)
+hold.arrive();hold.tick(1.1);hold.tick(.5)
+assert.equal(hold.elapsed,0)
+hold.call(true);hold.tick(.25);hold.call(false);hold.tick(.25)
+assert.equal(hold.elapsed,.25)
+hold.chain=2;hold.rescued=hold.total;hold.quick=1;hold.film=1
+hold.close();assert.equal(hold.chain,3);assert.equal(hold.film,2)

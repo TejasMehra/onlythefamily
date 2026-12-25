@@ -13,6 +13,7 @@ const mouse={x:innerWidth/2,y:innerHeight*.48}
 let ac,bus,muted=false
 const clips={}
 const base=new Audio('./shaft.mp3');base.loop=true;base.volume=.42
+const chapters=['','','King Von / The Code','King Von / War Wit Us','Lil Durk / The Voice','King Von / Twin Nem','King Von / Why He Told','King Von / Crazy Story','Lil Durk / No Auto Durk','King Von / Welcome to O’Block']
 const music=new Audio('./pressure.mp3')
 let personal='',preview=false
 music.loop=true;music.volume=.4
@@ -61,7 +62,10 @@ function say(s,len){feedback=s;until=t+len}
 function event(m){
  const g=ride
  if(m==='travel'){if(!personal&&g.floor===6){music.src='./after.mp3';useMusic()}tone(32,75,2.3,.32,'triangle');if(g.floor===8||g.floor===4)play('breath',.62,-.96)}
- if(m==='opening'){tone(816,807,1.8,.22);tone(1623,1600,.75,.045);play('door',.72)}
+ if(m==='opening'){
+  $('chapter').textContent=chapters[g.floor]
+  $('chapter').hidden=false
+  tone(816,807,1.8,.22);tone(1623,1600,.75,.045);play('door',.72)}
  if(m==='open'){until=0;if(g.calling)play('steps',.65)}
  if(m==='step'){
   const pan=(g.target.x-.5)*2
@@ -78,6 +82,7 @@ function event(m){
  }
  if(m==='closing'){play('door',.8,0,1.8);tone(72,24,.67,.46)}
  if(m==='jam'||m==='breach')play('knock',.9)
+ if(m==='closing'&&g.banked){tone(622,622,.2,.12);tone(931,931,.26,.1,'sine',.09)}
  if(m==='bang'||m==='sealed')tone(114,21,.55,.64,'triangle')
  if(m==='death'){tone(61,20,1.9,.8);play('caught',.88)}
 }
@@ -90,7 +95,7 @@ function modal(label,title,copy,cta,action){
 function title(){
  panel.close();ride=null;ended=false;preview=false;$('preview').textContent='▶';music.pause();base.pause();ac?.suspend()
  $('address').textContent='SOUTH SIDE  /  CHICAGO'
- $('home').hidden=$('foot').hidden=false;$('hud').hidden=$('pause').hidden=true
+ $('chapter').hidden=true;$('home').hidden=$('foot').hidden=false;$('hud').hidden=$('pause').hidden=true
  document.body.className=''
 }
 function begin(isDaily){
@@ -112,7 +117,7 @@ $('pause').onclick=pause
 panel.oncancel=e=>{e.preventDefault();if(ride&&!ended)$('next').click();else title()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 function finish(){
- ended=true;music.pause()
+ ended=true;$('chapter').hidden=true;music.pause()
  const g=ride,dead=g.phase==='death'
  const key='lastRide4'+(daily?g.seed:'best')
  let best=g.score
@@ -154,7 +159,7 @@ surface.oncontextmenu=e=>e.preventDefault()
 function caption(g){
  const missing=g.total-g.rescued
  switch(g.phase){
-  case 'travel':return g.floor===10?'Hold CALL to guide your crew inside':g.floor===7?'If the doors stick, hit CLOSE ×3':g.floor===6?'Faster attacks below floor 6':'Going down'
+  case 'travel':return g.floor===10?'Guide 11 people down. Flash the crawler.':g.floor===7?'If the doors stick, hit CLOSE ×3':g.floor===6?'Faster attacks below floor 6':'Going down'
   case 'opening':return 'HOLD CALL • '+g.total+' waiting'
   case 'open':
    if(!missing)return 'Crew inside • Press CLOSE now'
@@ -164,14 +169,15 @@ function caption(g){
    if(!g.calling)return 'Hold CALL to bring them in'
    if(g.visible)return 'Tap the crawler to flash it'
    return 'Keep holding CALL'
-  case 'closing':return 'Closing doors'
-  case 'sealed':return missing?missing+' left on floor '+g.floor:g.rescued+' rescued  /  '+g.streak+' floor streak'
+  case 'closing':return g.banked?'Quick close ×'+g.chain+'  +'+g.chain*75:'Closing doors'
+  case 'sealed':return g.banked&&g.chain%3===0?'Triple chain • Flash restored':missing?missing+' left on floor '+g.floor:g.rescued+' rescued  /  '+g.streak+' floor streak'
   case 'jam':return 'Jammed! Hit CLOSE × '+g.press
   case 'breach':return 'TAP THE MASK • Flash it!'
   default:return ''
  }
 }
 function hud(g){
+ if(g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
  const danger=g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2
  music.volume+=( (danger?.065:g.calling?.43:.23)-music.volume)*.11
@@ -181,7 +187,7 @@ function hud(g){
  $('count').textContent=g.saved+'/11'
  $('cells').textContent='▮'.repeat(g.film)+'▯'.repeat(4-g.film)
  $('goal').textContent=atLift?g.rescued+'/'+g.total+' THIS FLOOR':'OTF'
- $('fill').style.width=(atLift?g.progress*100:0)+'%'
+ $('fill').style.width=(atLift?(g.rescued===g.total?g.quick/1.15:g.progress)*100:0)+'%'
  $('call').disabled=!atLift||g.rescued===g.total
  $('call').classList.toggle('lit',g.calling)
  document.body.classList.toggle('panic',danger)

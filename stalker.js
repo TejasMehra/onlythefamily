@@ -168,9 +168,9 @@ export function creature(g,t,look){
  }
  const atDoor=['jam','breach','title'].includes(g.phase),death=g.phase==='death'
  const distance=death?Math.max(.96,3.2-g.t*6):atDoor?1.29:g.depth
- const x=g.phase==="title"?.602:atDoor||death?.5:g.target.x
+ const x=g.phase==="title"?.582:atDoor||death?.5:g.target.x
  const phase=atDoor?t*.9:(6.4-distance)*6.4
- const sway=1.09+Math.sin(phase*2)*.033+.024*Math.sin(t*3.4)
+ const sway=1.09+Math.sin(phase*2)*.043+.024*Math.sin(t*3.4)
  root.position.set((x-.5)*.96*(distance-.4),0,-distance)
  root.rotation.y=(.5-x)*.52
  body.position.y=sway
