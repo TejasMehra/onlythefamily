@@ -39,3 +39,8 @@ dialog{background:#141311;color:#e6e1d4;border:none;padding:30px;width:min(410px
 .lite.caught #world{background-image:url(/echo.jpg)}
 #alert{position:relative}
 .danger #alert:after{content:'';position:absolute;left:0;bottom:-4px;height:4px;width:var(--left);background:#fff}
+@media(max-aspect-ratio:1/1){.cover{bottom:5%}h1{font-size:min(51vw,26vh)}#guide{padding:9px 0}}
+#pause{font-size:18px;min-width:36px}
+.lite.danger #world:before{content:"";position:absolute;inset:0;background:center/cover url(/echo.jpg);opacity:var(--rush,0)}
+.lite.shut #world:before{display:none}
+.lite #world canvas{display:none}

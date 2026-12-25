@@ -7,7 +7,7 @@ export const tapes=[
 export class Run{
  constructor(sound=()=>{}){
   this.sound=sound
-  this.lives=3;this.points=0;this.combo=0;this.floor=0;this.time=0
+  this.lives=3;this.points=0;this.combo=0;this.perfects=0;this.floor=0;this.time=0
   this.start()
  }
  start(){
@@ -38,7 +38,10 @@ export class Run{
  get rolling(){return this.mode==='run'&&this.holding}
  get goal(){return 8+this.floor*1.5}
  win(){
-  this.bonus=Math.round(100+Math.max(0,this.timer)*100)+this.combo*20
+  this.perfect=this.mode==='slam'&&this.timer<.36
+  this.heal=this.perfect&&++this.perfects%3===0&&this.lives<3
+  if(this.heal)this.lives++
+  this.bonus=(this.perfect?300:0)+Math.round(100+Math.max(0,this.timer)*100)+this.combo*20
   this.points+=this.bonus;this.combo++
   this.change('safe',.82)
  }
@@ -56,10 +59,10 @@ export class Run{
     this.progress+=dt;this.wait=0
     this.distance=Math.min(.76,this.distance+dt*.265)
    }else{
-    this.wait+=dt;this.distance=Math.max(0,this.distance-dt*.22)
+    this.distance=Math.max(0,this.distance-dt*.22)
    }
    if(this.progress>=this.goal){this.points+=500;this.change('done');return}
-   if(this.progress>=this.next||this.wait>4){
+   if(this.progress>=this.next){
     let move=tapes[this.floor][2]
     if(this.count&&this.floor)move=tapes[Math.floor(Math.random()*(this.floor+1))][2]
     this.taps=4;this.count++;this.wait=0

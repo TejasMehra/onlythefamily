@@ -8,15 +8,16 @@ import {Run,tapes} from './engine.mjs'
 const $=id=>document.getElementById(id)
 const pat=document.createElement('canvas');pat.width=700;pat.height=600
 const ink=pat.getContext('2d');ink.fillRect(0,0,700,600)
-for(let i=0;i<36000;i++)ink.clearRect(Math.random()*700,Math.random()*600,Math.random()**6*5+1,Math.random()*2)
+for(let i=0;i<21000;i++)ink.clearRect(Math.random()*700,Math.random()*600,Math.random()**6*5+1,Math.random()*2)
 document.body.style.setProperty('--wear','url('+pat.toDataURL()+')')
 let render,game,muted=false,ac,bus,turn=0
 const panel=$('panel'),beat=new Audio('./dead.mp3'),bed=new Audio('./shaft.mp3')
 for(let a of [beat,bed]){a.loop=true;a.preload='auto';a.volume=0}
 async function load(){
  try{
-  if(!window.WebGL2RenderingContext)throw Error()
+  if(!window.WebGL2RenderingContext||!document.createElement('canvas').getContext('webgl2'))throw Error()
   render=(await import('./scene.js')).render
+  $('world').querySelector('canvas').addEventListener('webglcontextlost',()=>{render=null;document.body.classList.add('lite')})
  }catch{document.body.classList.add('lite')}
 }
 load()
@@ -58,15 +59,16 @@ function setTape(){
  game.start();let i=game.floor
  $('side').textContent='ABCD'[i];$('track').textContent=tapes[i].slice(0,2).join(' • ')
  $('top').textContent='TAPE 0'+(i+1)+' / 04'
- beat.playbackRate=[1,.82,1.06,.93][i]
- beat.currentTime=i*5
+ beat.src=i?'./tape'+(i+1)+'.mp3':'./dead.mp3'
+ beat.currentTime=0
  tone(435,120,.38,.3,'triangle')
 }
 $('start').onclick=start
-const intro='<p>Hold REC to copy each tape. The beat brings it closer. When it lunges, hit SEAL. Three hits and you’re dead.</p><p>Watch for new commands on each floor. The tape labels reference songs. The beat is original.</p>'
+const intro='<p>Hold REC to copy each tape. The beat brings it closer. When it lunges, hit SEAL. Three hits and you’re dead. A last-second seal earns 300 extra points. Three restore a life.</p><p>Watch for new commands on each floor. The tape labels reference songs. All four beats are original.</p>'
 $('guide').onclick=()=>show('OTF / 01','THE RULES',intro,'PLAY TAPE',start)
 function pause(){
  if(!game||panel.open)return
+ if(game.mode==='brace')game.change('lock',1.4)
  show('TRANSPORT STOPPED','PAUSED',intro,'RESUME',()=>{})
 }
 $('pause').onclick=pause
@@ -105,14 +107,16 @@ function keys(e){
 }
 window.onkeydown=keys;window.onkeyup=e=>{if(e.code!=='Escape'&&e.code!=='Enter')keys(e)}
 addEventListener('blur',pause)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 const ctx=$('wave').getContext('2d')
 function draw(g,dt){
  let pct=Math.min(1,g.progress/g.goal),m=g.mode
- const lines={ready:['Hold REC • Seal when it runs','Hold REC • Release on silence','Hold REC • Tap to clear jams','Hold REC • Brace for knocks'][g.floor],run:g.holding?'● Recording':'Hold REC to continue',quiet:g.age<.76?'Silence! Release REC':'Don’t move',jam:'Tape jam! Tap REC × '+g.taps,lock:'Hold SEAL now!',brace:'Keep holding SEAL',slam:'Seal now!',hit:'It got in',safe:'Blocked  +'+g.bonus,early:'Too soon • Tape rewound',done:'Tape saved'}
+ const lines={ready:['Hold REC • Seal when it runs','Hold REC • Release on silence','Hold REC • Tap to clear jams','Hold REC • Brace for knocks'][g.floor],run:g.holding?'● Recording':'Hold REC to continue',quiet:g.age<.76?'Silence! Release REC':'Don’t move',jam:'Tape jam! Tap REC × '+g.taps,lock:'Hold SEAL now!',brace:'Keep holding SEAL',slam:'Seal now!',hit:'It got in',safe:(g.heal?'Recovered a life':g.perfect?'Last second!':'Blocked')+'  +'+g.bonus,early:'Too soon • Tape rewound',done:'Tape saved'}
  $('alert').textContent=lines[m]||'Signal lost'
  $('health').textContent='✚ '.repeat(g.lives)+'· '.repeat(3-g.lives)
  $('score').textContent=(g.combo>1?'×'+g.combo+'   ':'')+String(g.points).padStart(5,'0')
  $('pct').textContent=Math.floor(pct*100)+'%'
+ document.body.style.setProperty('--rush',Math.min(1,g.distance**3))
  document.body.classList.toggle('danger',g.threat||m==='hit')
  document.body.classList.toggle('shut',g.door>.5)
  document.body.classList.toggle('caught',g.shock>.1&&g.attack)
@@ -137,6 +141,6 @@ function loop(now){
  if(panel.open)return
  t+=dt
  if(game){game.tick(dt);draw(game,dt)}
- render?.(t,{play:!!game,progress:game?.distance||0,monster:true,chapter:game?.floor||0,door:game?.door||0,shock:game?.shock||0,attack:game?.attack,uv:game?.threat||false})
+ render?.(t,{play:!!game,progress:game?.distance||0,monster:true,chapter:game?.floor||0,door:game?.door||0,shock:game?.shock||0,attack:game?.attack,uv:game?.threat||false,cause:game?.mode})
 }
 requestAnimationFrame(loop)

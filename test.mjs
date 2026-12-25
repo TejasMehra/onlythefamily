@@ -23,3 +23,7 @@ for(const floor of [1,2,3]){
  step(r,145);assert.equal(r.lives,2)
 }
 console.log('60 four-tape runs, missed prompts, early release and death passed')
+const idle=new Run()
+idle.input('rec',true);idle.input('rec',false);step(idle,500)
+assert.equal(idle.points,0);assert.equal(idle.mode,'run')
+idle.input('rec',true);step(idle,160);idle.input('seal',true);assert.ok(idle.perfect)

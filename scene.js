@@ -53,14 +53,14 @@ let flash=light(0x928cff,0,1,3,0)
 const loader=new T.TextureLoader(),pointer=new T.Vector2()
 addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight))
 let u={}
-for(let [k,value] of Object.entries({chapter:0,focus:0,feet:0,attack:0,echo:loader.load("./echo.jpg"),lift:loader.load('./lift.jpg'),hall:loader.load('./hall.jpg'),actor:target.texture,t:0,aspect:1,door:0,play:0,uvLight:0,aim:new T.Vector2(),shock:0,mirror:1}))u[k]={value}
+for(let [k,value] of Object.entries({rush:0,chapter:0,focus:0,feet:0,attack:0,echo:loader.load("./echo.jpg"),lift:loader.load('./lift.jpg'),hall:loader.load('./hall.jpg'),actor:target.texture,t:0,aspect:1,door:0,play:0,uvLight:0,aim:new T.Vector2(),shock:0,mirror:1}))u[k]={value}
 const screen=new T.Scene(),camera=new T.Camera()
 screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,vertexShader:`
 varying vec2 v;
 void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
 varying vec2 v;
 uniform sampler2D echo,lift,hall,actor;
-uniform float chapter,focus,feet,attack,t,aspect,door,play,uvLight,shock,mirror;
+uniform float rush,chapter,focus,feet,attack,t,aspect,door,play,uvLight,shock,mirror;
 uniform vec2 aim;
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.23,73.71)))*43758.54);}
 void main(){
@@ -103,6 +103,11 @@ void main(){
  }
  float flick=hash(vec2(floor(t*12.),4.));
  col*=.93+.055*sin(t*5.)+.055*flick-step(.957,flick)*.39;
+ if(rush>0.){
+ float cut=smoothstep(.69,.88,rush);
+ col*=1.-.91*sin(cut*3.14159);
+ col=mix(col,texture2D(echo,(p-.5)*(1.31-.52*rush)+.5).rgb,cut);
+ }
  if(attack>.5 && shock>.04)col=mix(col,texture2D(echo,(p-.5)*(.74+shock*.25)+.5).rgb,smoothstep(.04,.34,shock));
  col+=shock*vec3(.42,.026,.012);
  col*=1.12-.83*dot(v-.5,v-.5);
@@ -115,23 +120,23 @@ export function render(t,state){
  let phase=progress*25, walk=Math.min(1,(1-progress)*9)
  root.position.set(.083*Math.sin(phase),.038*Math.cos(2*phase),-10+progress*8.65)
  root.rotation.y=.11*Math.sin(t*6)
- torso.rotation.x=.38+progress*.47
+ torso.rotation.x=.62+progress*.48
  head.rotation.x=-torso.rotation.x
  head.scale.set(1.17,1.36,1.24)
  torso.rotation.y=.12*Math.cos(phase)
- head.rotation.z=uv?.76*Math.sin(t*16):.3*Math.sin(t*2)
+ head.rotation.z=uv?.49+.2*Math.sin(t*14):.3*Math.sin(t*2)
  torso.scale.y=1.38
- eyes.color.set(uv?0xffffff:0xff270a)
+ eyes.color.set(uv?0xa02812:0x7c1208)
  flash.intensity=uv?1.25:.2
  for(let {arm,elbow,leg,knee,s} of limbs){
  let a=Math.sin(phase)*s*walk
  leg.rotation.x=a*.39-.08;knee.rotation.x=Math.max(0,s*Math.cos(phase))*.64*walk
- arm.rotation.x=-a*.68-.28-(uv?1.6:0);arm.rotation.z=s*(.33+.13*Math.cos(t*4))
- elbow.rotation.x=-.25;arm.scale.y=1.86
+ arm.rotation.x=-a*.38-torso.rotation.x-(uv?.99:.32);arm.rotation.z=s*(.42+.21*Math.cos(phase))
+ elbow.rotation.x=uv?-.34:.45;arm.scale.y=1.61
  }
  u.focus.value+=((state.focus?1:0)-u.focus.value)*.14
  u.aim.value.lerp(pointer,.05)
- for(let [k,value] of Object.entries({chapter:play?state.chapter:0,feet:.5+1.21*cam.projectionMatrix.elements[5]/(2*root.position.z),attack:+!!state.attack,t,aspect:cam.aspect,play:+play,door,uvLight:+uv,shock,mirror:missing?0:1}))u[k].value=value
+ for(let [k,value] of Object.entries({rush:uv&&state.cause!=="brace"?progress:0,chapter:play?state.chapter:0,feet:.5+1.21*cam.projectionMatrix.elements[5]/(2*root.position.z),attack:+!!state.attack,t,aspect:cam.aspect,play:+play,door,uvLight:+uv,shock,mirror:missing?0:1}))u[k].value=value
  renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.render(scene,cam)
  renderer.setRenderTarget(null);renderer.render(screen,camera)
 }
