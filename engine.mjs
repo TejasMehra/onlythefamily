@@ -6,36 +6,47 @@ export function randomFrom(seed){
 export class Ride{
  constructor(seed,emit=()=>{}){
   this.seed=seed;this.emit=emit;this.rand=randomFrom(seed)
-  this.floor=10;this.saved=0;this.film=3;this.score=0;this.missed=0
+  this.calling=false;this.floor=10;this.saved=0;this.film=3;this.score=0;this.missed=0
   this.streak=0;this.shots=0;this.perfect=0;this.gap=0;this.cool=0
   this.phase='travel';this.t=0;this.visible=false;this.pending=0
   this.ride=false;this.stage=0;this.pulse=0;this.flash=0
  }
  change(phase){this.phase=phase;this.t=0;this.emit(phase)}
  arrive(){
-  this.floor--;this.gap=0;this.visible=false;this.pending=0;this.stage=0
-  this.delay=this.floor===9?1.45:.6+this.rand()*1.3
+  this.calling=false;this.floor--;this.started=false;this.gap=0;this.visible=false;this.pending=0;this.stage=0
+  this.delay=this.floor===9?.42:.18+this.rand()*.58
   this.garage=[7,4,2].includes(this.floor)
   this.total=[7,5,3].includes(this.floor)?2:1
-  this.bonusAvailable=true;this.rescued=0;this.elapsed=0;this.ride=false;this.jammed=false
-  this.first=this.floor===9?5.6:4.6+this.rand()*1.9
-  this.times=[this.first,this.first+3.25+this.rand()*1.5]
+  this.bonusAvailable=true;this.rescued=0;this.elapsed=0;this.lastHit=-1;this.ride=false;this.jammed=false
+  this.first=this.floor===9?4.6:3.6+this.rand()*1.25
+  this.times=[this.first,this.first+2.35+this.rand()*.95]
   this.person=Math.floor(this.rand()*3)
   this.change('opening')
  }
+ get depth(){
+  if(this.ride)return 1.15
+  const d=[6.4,4.1,2.65,1.74,1.08]
+  const a=this.stage
+  const u=Math.min(1,Math.max(0,1-this.delay/this.period))||0
+  return d[a]+(d[a+1]-d[a])*u+(this.pending>0?(.24-this.pending)*9:0)
+ }
  get target(){
-  const h=[.29,.51,.83,1.53][this.stage]
-  const top=[.386,.29,.136,.016][this.stage]
-  return {x:this.x,y:this.upside?1-top-h*.24:top+h*.24,h,top}
+  const x=this.ride?.5:.5+Math.sin((6.4-this.depth)*1.45)*this.lane*Math.min(1,Math.max(0,this.depth-1.3))
+  return {x,y:.51,h:1.45/this.depth}
+ }
+ get progress(){
+  if(this.rescued===this.total)return 1
+  const start=this.times[this.rescued-1]||0
+  return (this.elapsed-start)/(this.times[this.rescued]-start)
+ }
+ call(down){
+  if(!down)this.calling=false
+  else if((this.phase==='open'||this.phase==='opening')&&this.rescued<this.total)this.calling=true
  }
  appear(){
-  this.upside=this.floor<7&&this.stage<3&&this.rand()<.28
-  let lane=this.rand()
-  this.x=this.stage===3?.5:(lane<.34?.24:lane>.66?.76:.5)
-  if(this.floor===9&&this.stage===0)this.x=.5
-  this.visible=true;this.pulse=.135
-  this.delay=[1.41,1.23,1.08,.94][this.stage]+(this.floor-2)*.072+this.rand()*.35
-  if(this.ride)this.delay=1.9
+  if(this.stage===0)this.lane=(this.rand()>.5?1:-1)*(this.floor===9?.092:.145+this.rand()*.062)
+  this.visible=true;this.pulse=this.stage===0?.12:0
+  this.period=this.delay=this.ride?2.2:[1.05,1.04,.93,.89][this.stage]+(this.floor-2)*.023+this.rand()*.16
   this.emit('step')
  }
  fire(x,y){
@@ -44,9 +55,9 @@ export class Ride{
   let a=this.target
   const hit=this.visible && Math.abs(a.x-x)<.097+a.h*.18 && Math.abs(y-a.y)<.115+a.h*.47
   if(hit){
-   this.pending=.21;this.delay=1
-   if(this.ride||this.rescued<this.total)this.score+=25*(this.stage+1)
-   this.reward=this.stage===3&&this.bonusAvailable&&!this.ride
+   this.pending=.24
+   if(this.ride||this.rescued<this.total&&this.elapsed>this.lastHit){this.score+=25*(this.stage+1);this.lastHit=this.elapsed}
+   this.reward=this.stage===3&&this.bonusAvailable&&!this.ride&&this.rescued<this.total
    if(this.reward){this.perfect++;this.film++;this.bonusAvailable=false}
    this.emit('repel')
   }else this.emit('miss')
@@ -59,7 +70,7 @@ export class Ride{
    return
   }
   if(this.phase!=='open')return
-  this.taken=this.rescued;this.pending=0
+  this.calling=false;this.pending=0
   this.change('closing')
  }
  tick(dt){
@@ -67,31 +78,31 @@ export class Ride{
   for(let k of ['cool','pulse','flash'])this[k]=Math.max(0,this[k]-dt)
   switch(this.phase){
    case 'travel':
-    if(this.t>2.4){
+    if(this.t>1.32){
      if(this.floor===2){this.floor=1;this.change('end')}
      else this.arrive()
     }
     break
    case 'opening':
-    this.gap=.5-.5*Math.cos(Math.PI*Math.min(1,this.t/1.65))
-    if(this.t>=1.65)this.change('open')
+    this.gap=.5-.5*Math.cos(Math.PI*Math.min(1,this.t/1.05))
+    if(this.t>=1.05)this.change('open')
     break
    case 'open':
    case 'breach':
-    if(!this.ride){
+    if(!this.ride&&this.calling){
      this.elapsed+=dt
      if(this.rescued<this.total&&this.elapsed>=this.times[this.rescued]){
-      this.rescued++;this.saved++;this.film=Math.min(4,this.film+1)
+      this.rescued++;if(this.rescued===this.total)this.calling=false;this.saved++;this.film=Math.min(4,this.film+1)
       this.score+=200+this.streak*30;this.emit('board')
      }
     }
     if(this.pending>0){
-     this.pending-=dt
+     this.pending=Math.max(0,this.pending-dt)
      if(this.pending<=0){
-      this.visible=false;this.delay=1.3+this.rand()*.8;this.stage=0
+      this.visible=false;this.delay=.56+this.rand()*.46;this.stage=0
       if(this.ride){this.gap=0;this.change('travel');break}
      }
-    }else if((this.delay-=dt)<=0){
+    }else if((this.delay-=dt*(this.calling?1.25:1)*(this.floor<6&&this.stage===1?1.55:1))<=0){
      if(!this.visible)this.appear()
      else if(this.stage<3){this.stage++;this.appear()}
      else this.change('death')
@@ -114,7 +125,7 @@ export class Ride{
     if(this.t>2.6)this.change('death')
     break
    case 'sealed':
-    if(this.t>1.55){
+    if(this.t>1.08){
      if([5,2].includes(this.floor)&&this.film>0){
       this.ride=true;this.jammed=true;this.stage=3;this.gap=.22
       this.appear();this.change('breach')

@@ -3,22 +3,23 @@ import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 const server=await createServer({server:{port:5191}})
 await server.listen()
-const b=await chromium.launch({channel:'chrome'})
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
 const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true})
 p.on('pageerror',console.error)
 await p.route('**/game.js',async r=>{
  const response=await r.fetch()
- const body=(await response.text()).replace('ride.tick(dt)','for(let i=0;i<4;i++)ride.tick(.05)')
+ const body=(await response.text()).replace('ride.tick(dt)','for(let i=0;i<2;i++)ride.tick(.05)')
  await r.fulfill({response,body:body+'\nwindow.readRide=()=>ride;'})
 })
 await p.goto(server.resolvedUrls.local[0]);await p.tap('#daily')
 await p.waitForFunction(()=>window.readRide()?.phase==='open')
 for(let n=0;n<900;n++){
- const {phase,stage,rescued,total,pending}=await p.evaluate(()=>window.readRide())
+ const {phase,stage,rescued,total,pending,calling}=await p.evaluate(()=>window.readRide())
  if(phase==='end')break
- if(phase==='death')throw Error('death')
- if(phase==='jam'||phase==='open'&&rescued===total)await p.touchscreen.tap(195,780)
+ if(phase==='death')throw Error(JSON.stringify(await p.evaluate(()=>window.readRide())))
+ if(phase==='open'&&!calling&&rescued<total){await p.keyboard.up('w');await p.keyboard.down('w')}
+ if(phase==='jam'||phase==='open'&&rescued===total)await p.touchscreen.tap(282,780)
  else if((phase==='breach'||phase==='open'&&stage===3)&&!pending)await p.touchscreen.tap(195,410)
  await p.waitForTimeout(24)
 }

@@ -4,6 +4,7 @@ function play(seed,skip=false){
  const g=new Ride(seed)
  for(let i=0;i<10000;i++){
   g.tick(.025)
+  if(!skip)g.call(true)
   if(g.phase==='open'&&(skip||g.rescued===g.total)||g.phase==='jam')g.close()
   else if((g.phase==='open'||g.phase==='breach')&&g.visible&&g.stage===3&&g.pulse===0&&!g.cool)
    assert.ok(g.fire(g.target.x,g.target.y))

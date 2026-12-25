@@ -1,8 +1,9 @@
+import {creature} from './stalker.js'
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false})
 const images={}
-export const ready=Promise.all(['laundry','red','cab','door','hallway','garage','visitor','inside','runners'].map(n=>{
+export const ready=Promise.all(['laundry','red','cab','door','hallway','garage','runners'].map(n=>{
  const img=images[n]=new Image()
- img.src='./'+n+(['visitor','runners'].includes(n)?'.png':'.jpg')
+ img.src='./'+n+(n==='runners'?'.png':'.jpg')
  return img.decode()
 }))
 const grain=document.createElement('canvas');grain.width=grain.height=256
@@ -29,16 +30,16 @@ function glow(x,y,r,color){
  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent')
  fill(x-r,y-r,r*2,r*2,g)
 }
-function figure(g){
- const {h,top,x}=g.target
- c.save();c.translate(x*674,350);c.scale(x>.6?-1:1,g.upside?-1:1)
- const s=h*701,y=top*701-350
- if(g.stage<2&&!g.upside){
-  c.save();c.globalAlpha=.18;c.translate(0,y+s);c.scale(1,-.62)
-  c.drawImage(images.visitor,-s*.5,-s,s,s);c.restore()
+function figure(g,t,mouse){
+ const canvas3D=creature(g,t,mouse.x/W-.5)
+ if(g.depth>2.6){
+  c.save()
+  c.translate(g.target.x*674,701*(.5+1.27/g.depth))
+  c.scale(1,.22)
+  glow(0,0,220,'#000000f8')
+  c.restore()
  }
- c.drawImage(images.visitor,-s*.5,y,s,s)
- c.restore()
+ c.drawImage(canvas3D,0,0,674,701)
 }
 function hallway(t,g,mouse){
  const bg=[8,4].includes(g.floor)?images.laundry:[6,3].includes(g.floor)?images.red:g.garage?images.garage:images.hallway
@@ -48,27 +49,24 @@ function hallway(t,g,mouse){
   let y=496+i*7
   c.drawImage(bg,0,(y+3)*bg.height/707,bg.width,7.5*bg.height/707,-5+Math.sin(t*2+i*42)*1.7,y,684,7.5)
  }
- if(g.visible)figure(g)
- if(g.phase==='open'&&g.rescued<g.total){
+
+ if(g.phase==='open'&&g.calling&&g.rescued<g.total){
   let p=g.times[g.rescued]-g.elapsed
   if(p<.89){
    let k=1-p/.89,s=240+780*k*k
    c.drawImage(images.runners,(g.person+g.rescued)%3*724,0,724,724,338-s/2+(g.person%2?-1:1)*(290-360*k),570-s*.54+Math.sin(k*17)*12,s,s)
   }
  }
+ if(g.visible||g.phase==="jam")figure(g,t,mouse)
  const [mx,my]=aim(mouse.x,mouse.y)
  let beam=c.createRadialGradient(mx*674,my*701,10,mx*674,my*701,340)
  beam.addColorStop(0,'#03040622');beam.addColorStop(.58,'#02040374');beam.addColorStop(1,'#020304a8')
  fill(0,0,674,701,beam)
- if(g.pulse>.05)fill(0,0,674,701,'#000e')
+ if(g.pulse>.09)fill(0,0,674,701,'#000e')
  if(g.flash>0){
   c.globalCompositeOperation='screen';c.globalAlpha=g.flash*2.4
 
   glow(mx*674,my*701,630,'#fff8ceee');c.globalAlpha=1;c.globalCompositeOperation='source-over'
- }
- if(g.phase==='jam'||g.phase==='breach'){
-  c.drawImage(images.inside,-132,-10,949,872)
-  fill(0,0,674,701,'#0004')
  }
  const d=337*g.gap
  for(let i of [-1,1]){
@@ -84,7 +82,7 @@ function hallway(t,g,mouse){
  c.restore()
 }
 export function draw(t,game,mouse){
- const g=game||{phase:'title',floor:9,gap:.15+.014*Math.sin(t*.65),visible:true,stage:2,target:{x:.56,h:.87,top:.1}}
+ const g=game||{phase:'title',floor:9,gap:.15+.014*Math.sin(t*.65),visible:true,stage:2,flash:0,target:{x:.5}}
  const travel=g.phase==='travel',danger=g.phase==='jam',quake=danger?4:travel?1.4:.12
  bx+=((mouse.x/W-.5)*15-bx)*.045;by+=((mouse.y/H-.5)*9-by)*.045
  const x=W/2-unit*836+bx+Math.sin(t*1.24)*2+quake*Math.sin(t*55)
@@ -93,6 +91,12 @@ export function draw(t,game,mouse){
  c.save();fill(0,0,W,H,'#060605')
  c.translate(x,y);c.scale(unit,unit)
  c.drawImage(images.cab,0,0,1672,941)
+ // A bootleg track list pinned to the wood panel.
+ c.save();c.translate(208,286);c.rotate(.18);c.transform(1,.17,0,1,0,0)
+ c.textAlign='center';c.fillStyle='#160d08cb'
+ c.font='27px "Pirata One"';c.fillText('King Von',0,-15)
+ c.font='bold 12px monospace';c.fillText('CRAZY STORY',0,12);c.fillText('TWIN NEM',0,31);c.fillText('OTF   /   2019',0,60)
+ c.restore()
  c.save();c.translate(499,175);hallway(t,g,mouse);c.restore()
  fill(758,96,157,35,'#0d0806')
  c.textAlign='center';c.font='bold 29px monospace';c.shadowColor='#ff5114';c.shadowBlur=12
@@ -109,7 +113,7 @@ export function draw(t,game,mouse){
   fill(0,0,W,H,'black')
   if(g.t>.22&&g.t<1.36){
    let s=Math.max(W,H)*(1+Math.min(.43,(g.t-.22)*2))
-   c.drawImage(images.inside,W/2-s*.42+Math.sin(t*98)*10,H/2-s*.42+Math.sin(t*70)*10,s,s)
+   c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.5+Math.sin(t*70)*10,s,s)
   }
  }
  c.save();c.translate(Math.random()*-255,Math.random()*-255);fill(0,0,W+256,H+256,noise);c.restore()
