@@ -48,7 +48,7 @@ let flash=light(0x928cff,0,1,3,0)
 const loader=new T.TextureLoader(),pointer=new T.Vector2()
 addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight))
 let u={}
-for(let [k,value] of Object.entries({chapter:0,focus:0,feet:0,attack:0,echo:loader.load("./echo.png"),lift:loader.load('./lift.png'),hall:loader.load('./hall.png'),actor:target.texture,t:0,aspect:1,door:0,play:0,uvLight:0,aim:new T.Vector2(),shock:0,mirror:1}))u[k]={value}
+for(let [k,value] of Object.entries({chapter:0,focus:0,feet:0,attack:0,echo:loader.load("./echo.jpg"),lift:loader.load('./lift.jpg'),hall:loader.load('./hall.jpg'),actor:target.texture,t:0,aspect:1,door:0,play:0,uvLight:0,aim:new T.Vector2(),shock:0,mirror:1}))u[k]={value}
 const screen=new T.Scene(),camera=new T.Camera()
 screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,vertexShader:`
 varying vec2 v;
