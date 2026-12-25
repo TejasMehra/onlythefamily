@@ -22,6 +22,7 @@ for(let n=0;n<900;n++){
  else if((phase==='breach'||phase==='open'&&stage===3)&&!pending)await p.touchscreen.tap(195,410)
  await p.waitForTimeout(24)
 }
+await p.waitForSelector('dialog[open]') 
 assert.equal(await p.textContent('#heading'),'Everyone out.')
 console.log('Full daily campaign via touch controls passed')
 }finally{await b.close();await server.close()}

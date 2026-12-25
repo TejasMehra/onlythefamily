@@ -1,14 +1,12 @@
-# ONLYTHEFAMILY • OTF
+# Do Not Let Her In • OTF
 
-A fictional survival horror game set in a flooded recording studio. Contains flickering lights, sudden sounds and jump scares. Use a current WebGL2 browser with hardware acceleration.
+A short first-person elevator horror game. Contains sudden sounds, flashes, jump scares and simulated head movement. Works with pointer or touch in a modern browser using Canvas 2D. Visuals use layered photographic artwork. Headphones help locate footsteps.
 
-Run `npm ci`, then `npm run dev`. Use `npm run build` to produce the static site in dist. Serve its contents over HTTPS or a local HTTP server. Opening index.html directly from disk will fail.
+Eleven residents are waiting between floors nine and two. Tap the woman to repel her. Every person who reaches the cab restores one flash, up to four. The first point-blank hit on each landing refunds the flash. Close early to escape or wait to save everyone. Press Space or use Close. If the doors jam, hit Close three more times. Escape pauses.
 
-Hold D to record. Space seals the door. Escape pauses. Touch controls support the same actions. Save four tapes while surviving rushes, sudden silences, jams and attempts to pry open the doors. The third hit ends your run. Best scores stay in this browser.
+A new shift randomizes the stops' timing and the apparition. Daily descent uses a shared UTC date seed. Personal bests are local to this browser.
 
-Run `npm test` for deterministic failure cases and randomized campaign simulations. For visual checks run `npx vite preview --port 4173` after building, then launch `node check.mjs` separately. Run `node campaign.mjs` to exercise a full fallback campaign in Chrome. Run `node live.mjs` to test the deployed game.
-
-The four cassette labels reference artists and titles. All four instrumental recordings are original. No affiliation or endorsement.
+Run `npm ci` and `npm run dev` for development. Run `npm test` to simulate the game and `node campaign.mjs` for an accelerated touch playthrough in Chrome. After `npm run build`, use `npx vite preview --port 4173` and run `node check.mjs` separately for the opening encounter on two screen sizes. Run `node live.mjs` to check the deployed version.
 
 ## Checkpoints and publishing
 
