@@ -20,7 +20,7 @@ export class Ride{
   this.bonusAvailable=true;this.rescued=0;this.elapsed=0;this.lastHit=-1;this.ride=false;this.jammed=false
   this.first=this.floor===9?4.6:3.6+this.rand()*1.25
   this.times=[this.first,this.first+2.35+this.rand()*.95]
-  this.person=Math.floor(this.rand()*3)
+  this.person=Math.floor(this.rand()*4)
   this.change('opening')
  }
  get depth(){
@@ -31,7 +31,9 @@ export class Ride{
   return d[a]+(d[a+1]-d[a])*u+(this.pending>0?(.24-this.pending)*9:0)
  }
  get target(){
-  const x=this.ride?.5:.5+Math.sin((6.4-this.depth)*1.45)*this.lane*Math.min(1,Math.max(0,this.depth-1.3))
+  const passing=this.phase==='open'&&this.rescued<this.total?Math.max(0,1-Math.abs(this.times[this.rescued]-this.elapsed-1.1)/1.1):0
+  const offset=((this.person+this.rescued)%2?-1:1)*.13*passing
+  const x=this.ride?.5:.5+(offset+Math.sin((6.4-this.depth)*1.45)*this.lane*(1-passing))*Math.min(1,Math.max(0,this.depth-1.3))
   return {x,y:.51,h:1.45/this.depth}
  }
  get progress(){

@@ -1,11 +1,12 @@
+import {castReady} from './cast.js'
 import {creature} from './stalker.js'
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false})
 const images={}
-export const ready=Promise.all(['laundry','red','cab','door','hallway','garage','runners'].map(n=>{
+export const ready=Promise.all([castReady,...['laundry','red','cab','door','hallway','garage'].map(n=>{
  const img=images[n]=new Image()
- img.src='./'+n+(n==='runners'?'.png':'.jpg')
+ img.src='./'+n+'.jpg'
  return img.decode()
-}))
+})])
 const grain=document.createElement('canvas');grain.width=grain.height=256
 const gc=grain.getContext('2d'),pixels=gc.createImageData(256,256)
 for(let i=0;i<pixels.data.length;i+=4){
@@ -32,11 +33,23 @@ function glow(x,y,r,color){
 }
 function figure(g,t,mouse){
  const canvas3D=creature(g,t,mouse.x/W-.5)
- if(g.depth>2.6){
+ if(!canvas3D)return
+ if(g.visible&&g.depth>2.6){
   c.save()
   c.translate(g.target.x*674,701*(.5+1.27/g.depth))
   c.scale(1,.22)
   glow(0,0,220,'#000000f8')
+  c.restore()
+ }
+ // Rippling floor reflection at the projected contact plane.
+ const d=g.visible?g.depth:(g.times[g.rescued]-g.elapsed)*2.6
+ if(d>2.55){
+  const line=701*(.5+1.27/d)
+  c.save();c.translate(0,line);c.scale(1,-1);c.globalAlpha=.24
+  for(let i=0;i<701-line;i+=4){
+   const y=line-i-4
+   c.drawImage(canvas3D,0,y*canvas3D.height/701,canvas3D.width,4.7*canvas3D.height/701,Math.sin(t*2.1+42*i)*2,-i-4,674,4.4)
+  }
   c.restore()
  }
  c.drawImage(canvas3D,0,0,674,701)
@@ -50,14 +63,7 @@ function hallway(t,g,mouse){
   c.drawImage(bg,0,(y+3)*bg.height/707,bg.width,7.5*bg.height/707,-5+Math.sin(t*2+i*42)*1.7,y,684,7.5)
  }
 
- if(g.phase==='open'&&g.calling&&g.rescued<g.total){
-  let p=g.times[g.rescued]-g.elapsed
-  if(p<.89){
-   let k=1-p/.89,s=240+780*k*k
-   c.drawImage(images.runners,(g.person+g.rescued)%3*724,0,724,724,338-s/2+(g.person%2?-1:1)*(290-360*k),570-s*.54+Math.sin(k*17)*12,s,s)
-  }
- }
- if(g.visible||g.phase==="jam")figure(g,t,mouse)
+ if(g.visible||g.phase==='jam'||g.phase==='open')figure(g,t,mouse)
  const [mx,my]=aim(mouse.x,mouse.y)
  let beam=c.createRadialGradient(mx*674,my*701,10,mx*674,my*701,340)
  beam.addColorStop(0,'#03040622');beam.addColorStop(.58,'#02040374');beam.addColorStop(1,'#020304a8')
