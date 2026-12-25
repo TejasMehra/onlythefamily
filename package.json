@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node test.mjs",
     "dev": "vite",
-    "build": "vite build --base=./"
+    "build": "vite build --base=./",
+    "release": "npm test && npm run build && node release.mjs"
   },
   "keywords": [],
   "author": "",
