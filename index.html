@@ -1,29 +1,24 @@
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090807"><link rel="icon" href="data:,">
-<title>OTF — Only The Family</title></head>
-<body>
-<div id="world"></div><div id="dust"></div>
-<header><b>OTF</b><div class="ticks"></div><span id="top">CHICAGO &nbsp; / &nbsp; 2019</span><button id="sound">◖)) SOUND ON</button><button id="pause" hidden>Ⅱ</button></header>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<title>Do Not Let Her In — OTF</title></head><body>
+<canvas></canvas><div id="rim"></div>
+<header><span id="address">OTF &nbsp; / &nbsp; SOUTH SIDE, CHICAGO</span><button id="sound">◖)) &nbsp; AUDIO ON</button><button id="pause" hidden>Ⅱ</button></header>
 <main id="home">
-<div class="cover">
-<div class="eyebrow">VOL. 01 &nbsp; // &nbsp; THE LOST TAPES</div>
-<h1>OTF</h1><div class="script">Only The Family</div>
-<p>Four tapes. One way out.<br>It moves when the music plays.</p>
-<button id="start"><i>▶</i> PLAY TAPE <em>↵</em></button>
-<button id="guide">HOW TO SURVIVE</button>
-</div>
-<div class="bottom"><span>HEADPHONES RECOMMENDED</span><span>FLASHING LIGHTS &nbsp; / &nbsp; JUMP SCARES</span></div>
+<small>THE ASHLAND &nbsp; / &nbsp; LIFT 02</small>
+<h1>Do not<br>let <i>her</i> in.</h1>
+<p>Eleven people are trapped upstairs.<br>Something is coming down with them.</p>
+<button id="start" class="play" disabled>LOADING LIFT…</button>
+<button id="daily" disabled>DAILY DESCENT</button>
+<button id="help">HOW TO PLAY</button>
 </main>
-<section id="game" hidden>
-<div class="hud"><span id="health"></span><span id="score"></span></div>
-<div id="console">
-<div id="alert" aria-live="polite"></div>
-<div class="deck">
-<div id="label"><b id="side">A</b><span id="track"></span><span id="pct"></span></div>
-<div id="spools"><i></i><canvas id="wave" width="640" height="72"></canvas><i></i></div>
-<nav><button id="record"><i>●</i> REC <small>HOLD · D</small></button><button id="slam">▶◀ SEAL <small>SPACE</small></button></nav>
-</div></div>
+<footer id="foot">USE HEADPHONES &nbsp; · &nbsp; FLASHES &amp; SUDDEN SCARES</footer>
+<section id="hud" hidden>
+<div id="line"></div>
+<div id="controls">
+<div id="film"><small>FLASH</small><b id="cells"></b></div>
+<button id="close"><span>▶│◀</span> <strong>CLOSE</strong><kbd>SPACE</kbd></button>
+<div id="riders"><small>ABOARD</small><b id="count"></b></div>
+</div>
 </section>
-<dialog id="panel"><div class="eyebrow" id="kicker"></div><h2 id="title"></h2><div id="copy"></div><button id="next"></button><button id="back">EJECT TAPE</button></dialog>
+<dialog id="modal"><small id="label"></small><h2 id="heading"></h2><p id="copy"></p><button id="next" class="play"></button><button id="back">RETURN TO TITLE</button></dialog>
 <script type="module" src="./game.js"></script></body></html>

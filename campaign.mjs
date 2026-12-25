@@ -1,32 +1,27 @@
 import {chromium} from 'playwright'
+import {createServer} from 'vite'
 import assert from 'node:assert/strict'
-const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']})
+const server=await createServer({server:{port:5191}})
+await server.listen()
+const b=await chromium.launch({channel:'chrome'})
 try{
- const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true})
- const errors=[]
- p.on('pageerror',e=>errors.push(e.message))
- p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
- await p.goto(process.argv[2]||'http://localhost:4173/')
- await p.tap('#start')
- let held=false,seal=false
- const key=async(k,on)=>{await p.keyboard[on?'down':'up'](k)}
- let end=false
- for(let i=0;i<1200;i++){
-  const [m,title]=await p.evaluate(()=>[document.querySelector('#alert').textContent,document.querySelector('dialog').open?document.querySelector('#title').textContent:''])
-  if(title){
-   console.log(title)
-   if(title==='CLEAN CUT'){end=true;break}
-   assert.ok(title.startsWith('FL.'))
-   await key('d',false);await key('Space',false);held=seal=false
-   await p.tap('#next')
-  }else if(m.startsWith('Hold REC')&&!held){held=true;await key('d',true)}
-  else if(m==='Seal now!')await p.keyboard.press('Space')
-  else if(m.startsWith('Silence')&&held){held=false;await key('d',false)}
-  else if(m.startsWith('Tape jam')){held=false;await key('d',false);await p.keyboard.press('d')}
-  else if(m.startsWith('Hold SEAL')&&!seal){seal=true;await key('Space',true)}
-  else if(m.startsWith('Blocked')&&seal){seal=false;await key('Space',false)}
-  await p.waitForTimeout(95)
- }
- assert.deepEqual(errors,[])
- assert.ok(end)
-}finally{await b.close()}
+const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true})
+p.on('pageerror',console.error)
+await p.route('**/game.js',async r=>{
+ const response=await r.fetch()
+ const body=(await response.text()).replace('ride.tick(dt)','for(let i=0;i<4;i++)ride.tick(.05)')
+ await r.fulfill({response,body:body+'\nwindow.readRide=()=>ride;'})
+})
+await p.goto(server.resolvedUrls.local[0]);await p.tap('#daily')
+await p.waitForFunction(()=>window.readRide()?.phase==='open')
+for(let n=0;n<900;n++){
+ const {phase,stage,rescued,total,pending}=await p.evaluate(()=>window.readRide())
+ if(phase==='end')break
+ if(phase==='death')throw Error('death')
+ if(phase==='jam'||phase==='open'&&rescued===total)await p.touchscreen.tap(195,780)
+ else if((phase==='breach'||phase==='open'&&stage===3)&&!pending)await p.touchscreen.tap(195,410)
+ await p.waitForTimeout(24)
+}
+assert.equal(await p.textContent('#heading'),'Everyone out.')
+console.log('Full daily campaign via touch controls passed')
+}finally{await b.close();await server.close()}

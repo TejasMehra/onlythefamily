@@ -1,29 +1,30 @@
 import assert from 'node:assert/strict'
-import {Run} from './engine.mjs'
-const step=(g,n)=>{for(let i=0;i<n;i++)g.tick(.02)}
-for(let trial=0;trial<60;trial++){
- const g=new Run()
- for(g.floor=0;g.floor<4;g.floor++){
-  g.start()
-  for(let i=0;i<2000&&g.mode!=='done';i++){
-   if(g.mode==='ready'||g.mode==='run')g.input('rec',true)
-   if(g.mode==='quiet')g.input('rec',false)
-   if(g.mode==='jam'){g.input('rec',false);g.input('rec',true)}
-   if(['lock','slam'].includes(g.mode))g.input('seal',true)
-   if(g.mode==='safe')g.input('seal',false)
-   g.tick(.02)
-  }
-  assert.equal(g.mode,'done');assert.equal(g.lives,3)
+import {Ride} from './engine.mjs'
+function play(seed,skip=false){
+ const g=new Ride(seed)
+ for(let i=0;i<10000;i++){
+  g.tick(.025)
+  if(g.phase==='open'&&(skip||g.rescued===g.total)||g.phase==='jam')g.close()
+  else if((g.phase==='open'||g.phase==='breach')&&g.visible&&g.stage===3&&g.pulse===0&&!g.cool)
+   assert.ok(g.fire(g.target.x,g.target.y))
+  if(['death','end'].includes(g.phase))break
  }
+ assert.equal(g.phase,'end')
+ assert.equal(g.saved,skip?0:11);assert.equal(g.saved+g.missed,11)
+ return g.score
 }
-const g=new Run();g.input('rec',true);step(g,1200);assert.equal(g.mode,'dead')
-for(const floor of [1,2,3]){
- let r=new Run();r.floor=floor;r.input('rec',true);step(r,90)
- if(floor===3){r.input('seal',true);r.input('seal',false)}
- step(r,145);assert.equal(r.lives,2)
+for(let i=0;i<100;i++){assert.equal(play(i),play(i));play(i,true)}
+const g=new Ride(1)
+for(let i=0;i<800;i++)g.tick(.025)
+assert.equal(g.phase,'death')
+const jam=new Ride(2)
+jam.floor=7;jam.arrive();jam.tick(2);jam.close();jam.tick(.5)
+assert.equal(jam.phase,'jam');jam.tick(3);assert.equal(jam.phase,'death')
+const farm=new Ride(2);farm.arrive();farm.tick(2)
+for(let i=0;i<4000;i++){
+ farm.tick(.025)
+ if(farm.visible&&farm.stage===3&&farm.cool===0)farm.fire(.5,.5)
 }
-console.log('60 four-tape runs, missed prompts, early release and death passed')
-const idle=new Run()
-idle.input('rec',true);idle.input('rec',false);step(idle,500)
-assert.equal(idle.points,0);assert.equal(idle.mode,'run')
-idle.input('rec',true);step(idle,160);idle.input('seal',true);assert.ok(idle.perfect)
+assert.equal(farm.phase,'death')
+assert.equal(farm.perfect,1)
+console.log('Full rescues, early exits, daily repeatability, door jams, deaths and resource limits passed')
