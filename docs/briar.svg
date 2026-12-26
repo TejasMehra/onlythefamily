@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 32" fill="#d8bc9e">
+<g id="arm"><path d="M0 16Q90 15 129 13L121 6Q137 15 153 13L149 10Q171 17 193 15Q148 18 142 25L146 17Q122 17 101 22L108 17Z"/>
+<path d="M87 16Q151 3 176 18Q153 9 87 16M175 15L169 21L185 16"/></g>
+<use href="#arm" transform="translate(400) scale(-1 1)"/>
+<path fill="#cd1426" d="M200 0L203 11 211 9 205 15 211 18 203 18 200 32 197 18 189 18 195 15 189 9 197 11Z"/></svg>
