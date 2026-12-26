@@ -154,13 +154,13 @@ for(const side of [-1,1])for(const i of [0,2]){
   const step=((angle%(2*PI))+2*PI)%(2*PI)
   const stride=step<PI?-.435+.87*smooth(step,0,PI):.435-(step-PI)/3.61
   const claw=rear?new V(side*.248,.053+lift*.266,-.31+stride):
-    new V(side*(.746-.29*tuck),.28+.22*Math.cos(angle)+.2*tuck,.27-.42*Math.sin(angle)-.28*tuck)
+    new V(side*(.746-.21*tuck),.28+.22*Math.cos(angle)+.2*tuck,.27-.42*Math.sin(angle)-.28*tuck)
   if(!rear){
-   claw.lerp(new V(side*.34,1.08+side*.19,.79),reach)
+   claw.lerp(new V(side*.34,1.08+side*.19,.79),reach*(1-.84*tuck))
    if(side===clear.side&&clear.shove)claw.lerp(new V(clear.x-side*.3,1.21,clear.z-.12),clear.shove)
   }
   const d=claw.clone().sub(origin),len=d.length();d.normalize()
-  const pole=rear?new V(side*.29,.1,1):new V(side*(.62-.56*tuck),.13,-1)
+  const pole=rear?new V(side*.29,.1,1):new V(side*(.62-.65*tuck),.13,-1)
   pole.addScaledVector(d,-d.dot(pole)).normalize()
   const upper=rear?.61:.82,lower=rear?.59:.86,mid=(upper*upper-lower*lower+len*len)/(2*len)
   const jointPos=origin.clone().addScaledVector(d,mid).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-mid*mid)))
@@ -193,7 +193,7 @@ export function creature(g,t,look){
  const x=atDoor||death||!g.visible?.5:g.target.x
  const turn=g.pending?T.MathUtils.smoothstep(g.retreat,.07,.46):0
  const direction=g.pending?(g.startX>0?-1:1):1
- const phase=atDoor?t*2:(6.4-distance)*3.61+(g.pending?(distance-g.startDepth)*7.22:0)
+ const phase=atDoor||death?t*2:g.gait
  const crouch=T.MathUtils.smoothstep(distance,1.38,3.65)
  const sway=1.11+.595*crouch+Math.sin(phase*2)*(.025+.046*crouch)+.016*Math.sin(t*3.4)
  root.position.set((x-.5)*.96*(distance-.4),0,-distance)

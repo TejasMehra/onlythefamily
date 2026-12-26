@@ -59,3 +59,15 @@ for(let i=0;i<30;i++){
 }
 contact.close();contact.tick(.04)
 assert.ok(contact.depth>contact.startDepth)
+
+// Speed ramps at the start and stop of a call. A committed runner clears
+// the sill even if the player releases CALL to aim at the last moment.
+const rush=new Ride(8)
+rush.arrive();rush.tick(1.1);rush.call(true);rush.tick(.1)
+assert.equal(rush.speed,.5)
+assert.ok(rush.elapsed>0&&rush.elapsed<.1)
+rush.tick(.1);rush.elapsed=rush.first-.38;rush.call(false)
+for(let i=0;i<10;i++)rush.tick(.04)
+assert.equal(rush.saved,1)
+rush.total=2;rush.rescued=2;rush.appear()
+assert.ok(Number.isFinite(rush.target.x)&&Number.isFinite(rush.target.y))

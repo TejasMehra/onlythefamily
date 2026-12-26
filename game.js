@@ -69,6 +69,10 @@ function event(m){
   $('chapter').hidden=false
   tone(816,807,1.8,.22);tone(1623,1600,.75,.045);play('door',.72)}
  if(m==='open'){until=0;if(g.calling)play('steps',.65)}
+ if(m==='plant'){
+  tone(83,26,.23,.31*g.impact,'triangle')
+  play('knock',.23*g.impact,(g.target.x-.5)*1.4,.56+.08*(g.beat%2))
+ }
  if(m==='step'){
   const pan=(g.target.x-.5)*2
   tone(93,22,.51,.21+g.stage*.09)
@@ -76,7 +80,7 @@ function event(m){
   if(g.stage===3)play('knock',.63,pan,1.6)
  }
  if(m==='flash'){tone(1070,42,.126,.39,'triangle');tone(2600,5400,.48,.027)}
- if(m==='shove'){play('knock',.49,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
+ if(m==='shove'){say('Stumbling • Keep holding CALL',.56);play('knock',.49,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
  if(m==='repel')play('steps',.58,0,1.38)
  if(m==='sealed'&&g.rescued){
   play('rage',g.rescued===g.total?.85:.53,0,.84+.055*(g.floor%5))
@@ -174,6 +178,7 @@ function caption(g){
    if(!g.film&&g.visible)return 'No flashes • CLOSE to escape'
    if(g.visible&&g.stage>=2&&!g.pending)return 'TAP ITS FACE • Flash it now!'
    if(until>t)return feedback
+   if(g.speed>.55&&g.times[g.rescued]-g.elapsed<.48)return 'Coming through!'
    if(!g.calling)return 'Hold CALL to guide the runner'
    if(g.visible)return 'Tap the crawler to flash it'
    return 'Keep holding CALL'

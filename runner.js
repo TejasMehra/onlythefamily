@@ -40,32 +40,32 @@ export function crew(scene){
   root.visible=false
   if(g.phase!=='open'||g.rescued===g.total)return false
   const left=g.times[g.rescued]-g.elapsed
-  if(left>3.14)return false
+  if(left>4.9)return false
   const id=([0,0,10,8,7,5,4,2,1,0][g.floor]+g.rescued)%11,side=(g.person+g.rescued)%2?1:-1
   const {actor,rig}=cast[id]
   bones=rig
   if(root.children[0]!==actor){root.clear();root.add(actor)}
   const {z:depth,runnerX:path,force}=g.blocking
 
-  const phase=(6.1-depth)*3.72,drive=Math.sin(phase),run=g.calling?1:0
+  const phase=(6.1-depth)*3.72,drive=Math.sin(phase),run=Math.min(1,g.speed),dodge=T.MathUtils.smoothstep(1.5-depth,0,1.1)
   const scale=.0098+.00014*(id%4)
   root.visible=true
   root.scale.set(scale*(.98+.035*(id%3)),scale,scale)
-  root.position.set(path+drive*.022,-.04-.28*force+Math.sin(2*phase)*.038*run,-depth)
-  root.rotation.set(.14*force,-side*(.104+.52*force),-side*.39*force)
-  rotate('Pelvis',0,drive*.115,.038*Math.sin(phase))
-  rotate('Spine1',.18+.13*run+.38*force,-drive*.26,.035*Math.sin(phase+.8))
+  root.position.set(path+drive*.022,-.018-.21*force+Math.sin(2*phase)*.038*run,-depth)
+  root.rotation.set(.14*force,side*(.41*dodge-.08+.51*force),-side*(.29*force+.12*dodge))
+  rotate('Pelvis',0,drive*.115*run,.038*Math.sin(phase))
+  rotate('Spine1',.18+.13*run+.38*force,-drive*.26*run,.035*Math.sin(phase+.8))
   rotate('Spine2',.082,.13*Math.sin(t*3))
-  rotate('Head',-.27+.06*Math.cos(2*phase),-.17*side+.11*drive,side*(.31*force-.08))
+  rotate('Head',-.27+.06*Math.cos(2*phase),side*(.13-.67*force-.28*dodge)+.11*drive,side*(.31*force-.08))
   rotate('MJaw',.21+.065*Math.sin(t*7))
   for(const s of [-1,1]){
    const prefix=s===1?'L_':'R_',a=s*drive*run
-   rotate(prefix+'Thigh',-.33-.34*force-.80*a,0,-s*.075)
-   rotate(prefix+'Calf',.34+.61*force+1.41*run*Math.max(0,s*Math.cos(phase)))
-   rotate(prefix+'Foot',-.1+.23*a)
-   rotate(prefix+'UpperArm',.46+.8*a,.18*s,-s*(.59+.055*a-1.14*force))
+   rotate(prefix+'Thigh',-.12-.21*run-.46*force-.68*a,0,-s*.075)
+   rotate(prefix+'Calf',.15+.18*run+.88*force+1.17*run*Math.max(0,s*Math.cos(phase)))
+   rotate(prefix+'Foot',-.1+.23*a-.37*force)
+   rotate(prefix+'UpperArm',.19+.23*run+.8*a,.18*s,-s*(.59+.055*a-1.14*force))
    // Arms hang in the rotated upper-arm frame. Fold forearms toward the sternum.
-   rotate(prefix+'Forearm',-1.02-.18*a,-s*.19,-s*.15)
+   rotate(prefix+'Forearm',-.45-.65*run-.18*a,-s*.19,-s*.15)
    rotate(prefix+'Hand',0,-s*.15,-s*.125)
   }
   return true
