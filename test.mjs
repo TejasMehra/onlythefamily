@@ -4,6 +4,7 @@ function play(seed,skip=false){
  const g=new Ride(seed)
  for(let i=0;i<10000;i++){
   g.tick(.025)
+  if(g.checking){g.decide(!g.bait);continue}
   if(!skip)g.call(true)
   if(g.phase==='open'&&(skip||g.rescued===g.total)||g.phase==='jam')g.close()
   else if((g.phase==='open'||g.phase==='breach')&&g.visible&&g.stage===3&&g.pulse===0&&!g.cool)
@@ -71,3 +72,22 @@ for(let i=0;i<10;i++)rush.tick(.04)
 assert.equal(rush.saved,1)
 rush.total=2;rush.rescued=2;rush.appear()
 assert.ok(Number.isFinite(rush.target.x)&&Number.isFinite(rush.target.y))
+
+function visitor(floor,fake){
+ const v=new Ride(72)
+ v.floor=floor+1;v.arrive();v.tick(1.1)
+ v.impostor=fake;v.suspect=0;v.elapsed=v.first-1.36;v.tick(.01)
+ assert.ok(v.checking)
+ const clock=v.t
+ v.tick(.4);assert.equal(v.t,clock)
+ return v
+}
+const trick=visitor(8,true)
+trick.tick(60);assert.ok(trick.checking)
+trick.decide(true);assert.equal(trick.cause,'impostor')
+const denied=visitor(7,false)
+denied.decide(false);assert.equal(denied.phase,'closing')
+const saved=visitor(4,true)
+saved.decide(false);assert.equal(saved.banished,1);assert.ok(saved.calling&&!saved.bait)
+const late=visitor(3,false)
+late.tick(10);assert.equal(late.cause,'timeout')

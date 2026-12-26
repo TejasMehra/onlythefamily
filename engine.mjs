@@ -7,7 +7,7 @@ export function randomFrom(seed){
 }
 export class Ride{
  constructor(seed,emit=()=>{}){
-  this.seed=seed;this.emit=emit;this.rand=randomFrom(seed)
+  this.banished=0;this.seed=seed;this.emit=emit;this.rand=randomFrom(seed)
   this.calling=false;this.floor=10;this.saved=0;this.film=3;this.score=0;this.missed=0
   this.chain=0;this.streak=0;this.shots=0;this.perfect=0;this.gap=0;this.cool=0
   this.phase='travel';this.t=0;this.visible=false;this.pending=0
@@ -23,6 +23,10 @@ export class Ride{
   this.first=this.floor===9?4.6:3.6+this.rand()*1.25
   this.times=[this.first,this.first+2.35+this.rand()*.95]
   this.person=Math.floor(this.rand()*4)
+  this.checking=false;this.watch=0
+  const roll=randomFrom((this.seed^Math.imul(this.floor,0x9e3779b1))>>>0)
+  this.suspect=[8,7,5,4,3].includes(this.floor)?Math.floor(roll()*this.total):-1
+  this.impostor=this.floor===8||this.floor!==7&&roll()<.55
   this.change('opening')
  }
  // Velocity is measured in fractions of the runner's normal 2.6 m/s pace.
@@ -46,6 +50,27 @@ export class Ride{
  }
  get gait(){
   return (6.4-this.depth)*3.61+(this.pending?(this.depth-this.startDepth)*7.22:0)
+ }
+ // The impostor borrows a different actor. Exposing it uncovers the real
+ // runner behind it without subtracting a passenger from the perfect run.
+ get bait(){return this.suspect===this.rescued&&this.impostor}
+ get windowSeconds(){return this.floor===8?Infinity:3.4+.46*this.floor}
+ decide(admit){
+  if(!this.checking||this.watch<.25)return
+  const fake=this.bait
+  this.checking=false;this.suspect=-1
+  if(admit&&fake){
+   this.cause='impostor';this.change('death');return
+  }
+  if(!admit&&!fake){
+   this.emit('refused');this.close();return
+  }
+  this.score+=fake?175:50
+  if(fake){
+   this.banished++;this.flash=.25;this.film=Math.min(4,this.film+1)
+   this.emit('banish')
+  }else this.emit('trust')
+  this.calling=true
  }
  get retreat(){
   return this.pending?1-this.pending/this.duration:0
@@ -89,6 +114,7 @@ export class Ride{
   return (this.elapsed-start)/(this.times[this.rescued]-start)
  }
  call(down){
+  if(this.checking)return
   if(!down)this.calling=false
   else if((this.phase==='open'||this.phase==='opening')&&this.rescued<this.total)this.calling=true
  }
@@ -99,6 +125,7 @@ export class Ride{
   this.emit('step')
  }
  fire(x,y){
+  if(this.checking)return false
   if(!['open','breach'].includes(this.phase)||this.pending||this.cool>0||this.film<=0)return false
   this.film--;this.cool=.48;this.shots++;this.flash=.32;this.emit('flash')
   let a=this.target
@@ -116,6 +143,7 @@ export class Ride{
   return hit
  }
  close(){
+  if(this.checking)return
   if(this.phase==='jam'){
    if(--this.press===0){this.jammed=true;this.change('closing')}
    else this.emit('bang')
@@ -131,6 +159,13 @@ export class Ride{
   this.change('closing')
  }
  tick(dt){
+  if(this.checking){
+   this.watch+=dt
+   if(this.watch>this.windowSeconds){
+    this.checking=false;this.cause='timeout';this.change('death')
+   }
+   return
+  }
   this.t+=dt
   for(let k of ['cool','pulse','flash','quick'])this[k]=Math.max(0,this[k]-dt)
   switch(this.phase){
@@ -147,6 +182,10 @@ export class Ride{
    case 'open':
    case 'breach':
     if(!this.ride&&this.rescued<this.total)this.advanceRunner(dt)
+    if(!this.ride&&this.suspect===this.rescued&&this.times[this.rescued]-this.elapsed<=1.37){
+     this.cool=Math.max(this.cool,this.pending);this.watch=0;this.checking=true;this.calling=false;this.speed=0
+     this.emit('inspect');break
+    }
     this.impact=Math.max(0,this.impact-dt*6)
     if(this.visible&&!this.ride){
      const beat=Math.floor(this.gait/Math.PI)
