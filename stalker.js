@@ -141,8 +141,8 @@ for(const side of [-1,1])for(const i of [0,2]){
    if(clear.grip){
     // Convert projected door edge to the wrist plane, keeping fingertips
     // inside the steel lip as the motor fights back.
-    const z=.48-.105*clear.kick
-    claw.set(side*(.48*(1.27-z)*clear.grip+.036),1.04+side*.065,z)
+    const z=.51-.105*clear.kick
+    claw.set(side*(.48*(1.27-z)*clear.grip+.013),1.015+side*.045,z)
    }
    if(side===clear.side&&clear.shove)claw.lerp(clear.contact,clear.shove)
   }
@@ -152,7 +152,8 @@ for(const side of [-1,1])for(const i of [0,2]){
   const upper=rear?.61:.82,lower=rear?.59:.86,mid=(upper*upper-lower*lower+len*len)/(2*len)
   const jointPos=origin.clone().addScaledVector(d,mid).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-mid*mid)))
   a(origin,jointPos);b(jointPos,claw);elbow.position.copy(jointPos);hand.position.copy(claw)
-  if(clear.grip&&!rear)hand.rotation.set(-.29,-side*.21,-side*1.35)
+  if(!rear)hand.scale.setScalar(clear.grip?1.04:1.45)
+  if(clear.grip&&!rear)hand.rotation.set(-.14,-side*.13,-side*1.35)
   else hand.rotation.set(rear?.42*lift:.09+.31*(1-reach)*lift-.84*reach,side*(rear?.145:.21),rear?0:side*.21)
  })
 }

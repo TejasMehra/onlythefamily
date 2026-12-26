@@ -108,3 +108,10 @@ dialog strong{color:#ff9a8e;letter-spacing:.03em}
  dialog{padding:16px 28px}dialog p{font-size:16px;margin:8px 0}h2{font-size:28px;margin:8px 0}
  #controls button{padding:5px;font-size:16px}#line{font-size:17px;padding:3px 10px}#bar{margin:2px 0 4px}#chapter{font-size:16px}
 }
+@media(max-width:520px){
+ header{letter-spacing:.03em;gap:7px}
+ #address{font-size:8px;white-space:nowrap}
+ #sound{padding:10px 4px;white-space:nowrap}
+ #pause{width:24px}
+ footer{letter-spacing:.035em}
+}
