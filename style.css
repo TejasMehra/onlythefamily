@@ -1,13 +1,13 @@
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-:root{--paper:#f2f0e9;--red:#ff4137;--mono:'IBM Plex Mono',monospace;--display:'Barlow Condensed',sans-serif}
+:root{--paper:#f6e7cf;--red:#ff3543;--mono:'IBM Plex Mono',monospace;--display:'Barlow Condensed',sans-serif}
 body{margin:0;background:#050505;color:var(--paper);font:12px var(--mono);overflow:hidden}
 body:before,body:after,canvas,#rim{position:fixed;inset:0;width:100%;height:100%}
-body:before{content:"";background:url(/cover.jpg) 70% 50% / cover;animation:breathe 21s ease-in-out alternate infinite;transform-origin:75% 46%}
+body:before{content:"";background:url(/thorns.jpg) center / 100% 100% no-repeat;transform-origin:75% 46%}
 body:after{content:"";pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0001 3px 4px);mix-blend-mode:overlay}
 @keyframes breathe{to{transform:scale(1.046)}}
 canvas,.playing:before{display:none}
 .playing canvas{display:block;cursor:crosshair}
-#rim{pointer-events:none;background:linear-gradient(90deg,#060708af,transparent 61%),linear-gradient(#0006,transparent 20% 72%,#020202cf)}
+#rim{pointer-events:none;background:transparent}
 .playing #rim{background:linear-gradient(#000b,transparent 17% 68%,#000e)}
 [hidden]{display:none!important}
 header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;gap:20px;letter-spacing:.12em;font-size:11px;text-shadow:0 2px 5px black}
@@ -20,23 +20,6 @@ button:disabled{opacity:.48;cursor:default}
 button:hover,button:focus-visible{color:var(--red)}
 button:active{transform:translateY(2px)}
 #sound{margin-left:auto}#pause{font-size:18px;text-align:center;width:38px}
-main{position:fixed;left:8.2%;top:49%;transform:translateY(-50%)}
-small{display:block;font:12px var(--mono);letter-spacing:.32em}
-main small{color:var(--red);font-weight:bold;margin-bottom:2vh}
-h1{font:400 min(19.3vh,14.4vw)/.94 'Anton';margin:0 0 4.5vh -.022em;letter-spacing:-.035em;mask-image:var(--wear);transform:scaleX(1.13);transform-origin:left}
-nav{display:flex;flex-direction:column;align-items:flex-start;gap:.2vh}
-nav button,.play{position:relative;font:700 clamp(20px,3.1vh,34px)/1.09 var(--display);letter-spacing:.045em;padding:.27em 0;color:#adaea9;transition:transform .16s,color .16s}
-.play,nav button:hover,nav button:focus-visible{color:white}
-nav button:before,.play:before{content:'';position:absolute;left:-24px;top:50%;transform:translateY(-50%) scaleX(0);transform-origin:left;width:14px;height:4px;background:var(--red);transition:transform .16s}
-.play:before,nav button:hover:before,nav button:focus-visible:before{transform:translateY(-50%)}
-nav:has(button:not(.play):hover) .play:before{transform:scaleX(0)}
-nav button:hover{transform:translateX(5px)}
-#radio{display:flex;align-items:center;gap:13px;font-size:11px}
-#radio small{font-size:9px;letter-spacing:.18em;color:#aaa6a2;margin-bottom:3px}
-#track{display:block;max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
-#preview{width:37px;height:37px;border-radius:50%;border:1px solid #fff7;text-align:center}
-#choose{font-size:10px;padding-left:15px;border-left:1px solid #fff4}
-#advisory{font-size:10px;line-height:1.6;text-align:right;letter-spacing:.04em;color:#b6b4b0}
 #hud{position:fixed;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(430px,92%);text-align:center;pointer-events:none;text-shadow:0 2px 6px #000}
 #line{display:table;margin:0 auto 1.6vh;padding:5px 13px;background:linear-gradient(90deg,transparent,#020202bd 12% 88%,transparent);font:500 clamp(20px,3.1vh,28px)/1.2 var(--display)}
 #line:empty{visibility:hidden}
@@ -54,30 +37,6 @@ kbd{font:10px var(--mono);padding:3px 5px;border:1px solid currentColor;opacity:
 #chapter{position:fixed;top:15%;left:5%;font:23px 'Pirata One';text-shadow:0 2px 7px #000;pointer-events:none;animation:reveal .34s ease-out}
 #chapter:before{content:'CHAPTER';display:block;color:var(--red);font:10px var(--mono);letter-spacing:.22em}
 @keyframes reveal{from{opacity:0;transform:translateX(-12px)}}
-dialog{background:#0c0d0d;color:inherit;border:1px solid #ffffff2e;width:min(436px,94vw);padding:36px;touch-action:pan-y;box-shadow:0 35px 80px #0008}
-dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
-dialog p{font:500 20px/1.27 var(--display);margin:20px 0 26px;color:#d0d0cb}
-dialog small{color:var(--red);letter-spacing:.1em}
-h2{font:400 46px/1.05 'Anton';margin:16px 0;text-transform:uppercase}
-#back{display:block;padding-bottom:0;color:#bbb;font-size:10px}strong{color:white}
-@media(max-aspect-ratio:1/1){
- body:before{background-position:74% top}
- #rim{background:linear-gradient(#000a,transparent 30%,#0009 68%,#030304)}
- main{left:10%;top:auto;bottom:16%;transform:none}
- h1{font-size:min(16vh,24vw);margin-bottom:3vh}
- main small{font-size:9px}
- header,footer{font-size:9px;gap:9px}
- #address{padding-left:10px}#brand{font-size:28px}
- #advisory,kbd{display:none}#radio{width:100%}#choose{margin-left:auto}
- #track{max-width:45vw}#chapter{font-size:17px;top:10%}
- #strip{font-size:10px}#controls button{padding:17px 0}#hud{bottom:4%}
-}
-@media(max-height:580px){
- header{top:0}#brand{font-size:24px}footer{bottom:1%}#radio{gap:6px}#preview{height:29px;width:29px;padding:0}
- main{left:6%;top:48%;bottom:auto;transform:translateY(-50%)}h1{font-size:18vh;margin-bottom:2vh}nav button{font-size:17px}main small{font-size:9px}
- dialog{padding:16px 28px}dialog p{font-size:16px;margin:8px 0}h2{font-size:26px;margin:8px 0}
- #controls button{padding:5px;font-size:16px}#line{font-size:17px;padding:3px 10px}#bar{margin:2px 0 4px}#chapter{font-size:16px}
-}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
 /* The three detents fill as the door is forced shut. */
@@ -97,3 +56,55 @@ h2{font:400 46px/1.05 'Anton';margin:16px 0;text-transform:uppercase}
 .watch #goal{color:#ffddaf}
 .watch #fill{background:#ffc778}
 .watch #controls svg{display:none}
+:root{--goth:'Pirata One',serif;--script:'UnifrakturCook',serif}
+main{position:fixed;text-align:center;left:2%;width:43%;top:49%;transform:translateY(-50%);mix-blend-mode:screen}
+main small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.44em;color:#d9baa4}
+h1{width:min(100%,58vh);margin:2vh auto;line-height:0}
+h1 img{width:100%}
+nav{display:grid;justify-items:center}
+nav button,.play{position:relative;isolation:isolate;text-align:center;font:400 clamp(24px,3.65vh,44px)/1.13 var(--goth);letter-spacing:.008em;padding:.19em .95em;color:#dbc8b4;transition:color .14s,transform .14s}
+nav button:before,.play:before{content:'';position:absolute;z-index:-1;inset:-9% -7%;background:center/100% 100% url(/razor.svg);transform:scaleX(.4) rotate(-2deg);opacity:0;transition:.16s}
+.play,nav button:is(:hover,:focus-visible),#next:hover{color:#fff5e3;text-shadow:0 2px 3px #330004}
+.play:before,nav button:is(:hover,:focus-visible):before{transform:scaleX(1) rotate(-1deg);opacity:1}
+nav:has(button:not(.play):is(:hover,:focus-visible)) .play:before{opacity:0}
+nav button:is(:hover,:focus-visible),#next:hover{transform:scale(1.06) rotate(-1deg)}
+footer{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+#advisory,#sound{background:#100909d9;padding:7px 10px}
+#credit:before{content:'♰';color:var(--red);margin-right:10px;font:21px var(--goth)}
+dialog{background:#100b0a url(/thorns.jpg) left center/260% 115%;color:inherit;text-align:center;border:0;width:min(480px,94vw);max-height:94dvh;padding:28px 40px;box-shadow:0 10px 80px black;outline:1px solid #96594888;outline-offset:-8px}
+dialog,dialog *{touch-action:pan-y}
+dialog::backdrop{background:#090004bf;backdrop-filter:blur(4px) grayscale(.7)}
+dialog small{font:11px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:#f59083}
+h2{font:700 clamp(38px,7vh,68px)/1 var(--script);margin:10px 0 0}
+h2:after,nav:after{display:block;content:'';width:100%;height:28px;background:center /contain no-repeat url(/briar.svg)}
+nav:after{width:min(35vh,73%);margin-top:1vh}
+dialog p{font:500 20px/1.26 var(--display);margin:10px 0 20px;color:#e4d7c5}
+dialog strong{color:#ff9a8e;letter-spacing:.03em}
+#back{display:block;margin:8px auto 0;font-size:12px}
+#controls button{font:400 20px var(--goth);background:#100808ed;border:1px solid #ceb18c88;clip-path:polygon(0 50%,6% 0,94% 0,100% 50%,94% 100%,6% 100%)}
+#controls button.lit{background:#dfd0b8}
+#bar{clip-path:polygon(0 50%,6% 0,94% 0,100% 50%,94% 100%,6% 100%);height:5px}
+.panic #line{background:url(/razor.svg) center /100% 100% no-repeat;padding:10px 32px;text-shadow:0 2px 3px #280004}
+#chapter{font:700 31px var(--script);padding:6px 20px;border-left:0}
+#chapter:before{content:'†  ASHLAND'}
+@media(max-aspect-ratio:1/1){
+ body:before{background-size:auto 74%;background-position:97% top;mask-image:linear-gradient(black 25%,transparent 70%)}
+ main{top:auto;left:4%;width:92%;bottom:9%;transform:none}
+ main small{font-size:10px;text-shadow:1px 2px 4px black}
+ h1{width:min(84%,44vh);margin:1vh auto}
+ nav button{font-size:clamp(22px,3.3vh,32px)}
+ nav:after{margin-top:0;height:20px}
+ header,footer{font-size:9px;gap:9px}
+ #address{padding-left:10px}#brand{font-size:28px}
+ #advisory{padding:0;font-size:8px;text-align:right;width:50%}
+ kbd{display:none}#chapter{font-size:22px;top:10%}
+ #strip{font-size:10px}#controls button{padding:14px 0}#hud{bottom:4%}
+ dialog{padding:22px 24px}dialog p{font-size:18px}
+}
+@media(max-height:580px){
+ header{top:0}#brand{font-size:24px}footer{bottom:1%}
+ h1{width:42vh;margin:1vh auto}nav button{font-size:19px}main small{font-size:9px}
+ nav:after{display:none}
+ dialog{padding:16px 28px}dialog p{font-size:16px;margin:8px 0}h2{font-size:28px;margin:8px 0}
+ #controls button{padding:5px;font-size:16px}#line{font-size:17px;padding:3px 10px}#bar{margin:2px 0 4px}#chapter{font-size:16px}
+}
