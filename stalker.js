@@ -49,19 +49,46 @@ function tissue(parent,points,radii,material,flat=1){
  geo.computeVertexNormals()
  return mesh(parent,geo,material)
 }
-shape(body,raw,0,-.11,-.19,.238,.255,.49).rotation.x=-.42
-shape(neck,flesh,0,0,.082,.14,.19,.23)
-for(let i=0;i<10;i++)shape(body,raw,0,.18-i*.034,-i*.071,.046,.056,.067)
-for(let s of [-1,1]){
- tissue(body,[[0,.13,-.28],[s*.22,.105,-.065],[s*.31,0,.07],[s*.12,-.23,.17]],[.08,.118,.133,.084,.02],flesh)
- for(let i=0;i<7;i++){
-  const z=.12-i*.075,y=.14-i*.048,r=.32-i*.016
-  tissue(body,[[0,y,z-.19],[s*r,y-.1,z],[s*r*.83,y-.263,.145-i*.035],[s*(.04+rand()*.08),y-.314,.221-i*.032]],[.018,.035,.04,.025,.005],i%3?raw:bone)
+// A single continuous surface from the pelvis up to the hunched nape.
+// Each section sets height, breadth, rib depth and fore/aft offset.
+const profile=[
+ [-.94,.035,.04,-.36],[-.84,.31,.23,-.36],[-.69,.355,.254,-.35],
+ [-.56,.287,.21,-.29],[-.43,.33,.245,-.21],[-.28,.47,.315,-.15],
+ [-.09,.61,.39,-.09],[.08,.68,.402,-.075],[.22,.63,.36,-.12],
+ [.37,.49,.315,-.19],[.49,.34,.246,-.24],[.57,.17,.15,-.24],[.6,.003,.003,-.24]]
+const hull=new T.PlaneGeometry(1,1,80,88)
+const {position:skin,uv:coords}=hull.attributes
+const smooth=T.MathUtils.smoothstep
+for(let i=0;i<skin.count;i++){
+ const u=coords.getX(i),v=coords.getY(i),a=(u-.5)*2*PI
+ const y=-.94+1.54*v
+ const k=Math.max(1,profile.findIndex(r=>r[0]>=y-1e-6))
+ const lo=profile[k-1],hi=profile[k],f=(y-lo[0])/(hi[0]-lo[0])
+ const at=j=>T.MathUtils.lerp(lo[j],hi[j],f)
+ const x=at(1)*Math.sin(a),r=Math.abs(x),front=Math.cos(a)
+ const ridge=Math.sin(54*(y+.37*r+.07*x))*smooth(r,.06,.29)*(1-smooth(y,-.23,.15))
+ const cleft=Math.exp(-x*x*310)
+ const skinFold=.009*Math.sin(a*11+y*14)+.006*Math.cos(a*17-y*6)
+ const z=at(3)+front*(at(2)+skinFold+.026*ridge-.078*cleft)
+ skin.setXYZ(i,x,y+.064*x+.055*Math.sin(a*3)*smooth(y,.1,.5),z)
+}
+hull.computeVertexNormals()
+mesh(body,hull,flesh)
+shape(neck,flesh,0,.016,.042,.207,.212,.22)
+for(const s of [-1,1]){
+ tissue(body,[[s*.045,.39,-.25],[s*.31,.295,-.09],[s*.56,.12,.005],[s*.64,-.015,.046]],[.134,.198,.236,.19,.098],flesh)
+ for(let i=0;i<6;i++){
+  const y=.035-i*.093,r=.54-.033*i
+  tissue(body,[[s*.09,y+.04,.18-i*.065],[s*.32,y+.055,.265-i*.072],[s*r,y+.13,.1-i*.08],[s*(r+.02),y+.17,-.17-i*.057]],[.014,.032,.038,.032,.009],i%3===1?raw:flesh)
  }
- for(let j=0;j<9;j++){
-  const x=s*(.04+rand()*.19),h=.31+rand()*.43
-  tissue(body,[[x,.03,.08],[x*1.1,-.2,.19],[x*.84,-h*.8,.26],[x*.68,-h,.25]],[.016,.011,.005,.001],clot)
+ for(let i=0;i<8;i++){
+  const x=s*(.038+rand()*.12)
+  tissue(body,[[x,.07,.31],[x*1.45,-.17,.22],[x*.74,-.34,.125],[x*.8,-.53-rand()*.24,-.023]],[.035,.023,.014,.003],i%2?clot:raw)
  }
+}
+for(let i=0;i<12;i++){
+ const y=.52-i*.113
+ tissue(body,[[0,y,-.32],[0,y+.036,-.51],[.024,y+.1,-.64-rand()*.09]],[.098,.068,.006],i%2?raw:bone)
 }
 const skull=face(head)
 // Anchor the broken teeth to the same deforming lip vertices as the skin.
@@ -83,19 +110,7 @@ for(const lower of [false,true])for(let i=-5;i<=5;i++){
  base.x=i*.0052;base.z+=.001
  teeth.push({tooth,base,delta})
 }
-head.scale.set(.86,1.06,1.13)
-// Fold the shoulder blades up over the neck. The spine is exposed on retreat.
-for(const s of [-1,1]){
- tissue(body,[[0,.02,-.57],[s*.16,.24,-.35],[s*.24,.36,-.16],[s*.32,.0,.075]],[.065,.129,.105,.068,.12],flesh)
- for(let i=0;i<5;i++){
-  const x=.07+i*.04
-  tendon(body,[[s*x,.12,-.44],[s*x,.27,-.24],[s*(x+.07),.17,.02]],.012,raw)
- }
-}
-for(let j=0;j<9;j++){
- const z=-.08*j
- tissue(body,[[0,.05,z],[0,.22-j*.019,z-.04],[.015,.29-j*.023,z-.13]],[.063,.034,.005],bone)
-}
+head.scale.set(1.01,1.11,1.09)
 for(const side of [-1,1]){
  for(let i=0;i<19;i++){
   let d=.12+rand()*.068
@@ -117,10 +132,10 @@ function limb(parent,r1,r2){
 }
 const legs=[]
 for(const side of [-1,1])for(const i of [0,2]){
- const a=limb(root,.083-i*.009,.049),b=limb(root,.053,.021)
- const elbow=shape(root,flesh,0,0,0,.065,.082,.063),hand=joint(root)
+ const a=limb(root,.145,.1),b=limb(root,.105,.059)
+ const elbow=shape(root,flesh,0,0,0,.116,.126,.12),hand=joint(root)
  const rear=i===2
- hand.scale.setScalar(rear?.83:1)
+ hand.scale.setScalar(rear?1.13:1.45)
  tissue(hand,[[0,.12,-.067],[0,.041,0],[0,.023,.09],[0,.012,.156]],[.029,.067,.086,.064,.027],raw)
  for(let n=-2;n<=2;n++){
   const x=n*.035,end=(rear?.21:.34)-Math.abs(x)*1.34+rand()*.018
@@ -130,23 +145,27 @@ for(const side of [-1,1])for(const i of [0,2]){
   tissue(hand,[[tip*.92,.009,end-.032],[tip,-.012,end],[tip*1.07,-.044,end+.043]],[.009,.013,.008,.0006],bone)
  }
  legs.push((phase,sway,reach,clear)=>{
-  const angle=phase+PI*(i/2+(side>0?1:0)),lift=Math.max(0,Math.sin(angle))
-  const origin=new V(side*(.28-.046*i),sway-.1*i,.07-.26*i)
-  const claw=new V(side*(.47+.24*Math.sin(i*1.5)),.045+lift*.21,.59-.53*i-.29*Math.cos(angle))
-  if(!i){claw.y+=reach*(1.04+.09*side);claw.z+=.19*reach;claw.x*=1-reach*.48}
+  const angle=phase+(side>0?PI:0),lift=Math.max(0,Math.sin(angle))
   const tuck=side===clear.side?clear.amount:0
-  claw.x*=1-.72*tuck
-  claw.z-=tuck*.31
-  if(!i&&side===clear.side&&clear.shove){
-   claw.lerp(new V(clear.x-side*.31,1.19,clear.z-.14),clear.shove)
+  const origin=new V(side*(rear?.194:.552),rear?-.716:.085,rear?-.348:-.025)
+  origin.applyEuler(body.rotation).add(body.position)
+  // A planted foot moves backwards relative to the pelvis exactly as fast
+  // as the body advances. During recovery it swings back under the knee.
+  const step=((angle%(2*PI))+2*PI)%(2*PI)
+  const stride=step<PI?-.435+.87*smooth(step,0,PI):.435-(step-PI)/3.61
+  const claw=rear?new V(side*.248,.053+lift*.266,-.31+stride):
+    new V(side*(.746-.29*tuck),.28+.22*Math.cos(angle)+.2*tuck,.27-.42*Math.sin(angle)-.28*tuck)
+  if(!rear){
+   claw.lerp(new V(side*.34,1.08+side*.19,.79),reach)
+   if(side===clear.side&&clear.shove)claw.lerp(new V(clear.x-side*.3,1.21,clear.z-.12),clear.shove)
   }
-  // Two-link IK with an outward bend pole.
   const d=claw.clone().sub(origin),len=d.length();d.normalize()
-  const pole=new V(side*(1-tuck*.64),1.1-tuck*.9,-.18-tuck*.9);pole.addScaledVector(d,-d.dot(pole)).normalize()
-  const upper=.65-.065*i,lower=.87-.082*i,mid=(upper*upper-lower*lower+len*len)/(2*len)
+  const pole=rear?new V(side*.29,.1,1):new V(side*(.62-.56*tuck),.13,-1)
+  pole.addScaledVector(d,-d.dot(pole)).normalize()
+  const upper=rear?.61:.82,lower=rear?.59:.86,mid=(upper*upper-lower*lower+len*len)/(2*len)
   const jointPos=origin.clone().addScaledVector(d,mid).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-mid*mid)))
   a(origin,jointPos);b(jointPos,claw);elbow.position.copy(jointPos);hand.position.copy(claw)
-  hand.rotation.set(-.95*reach-.32*lift,side*(rear?1.8:.43),-side*lift*.22)
+  hand.rotation.set(rear?.42*lift:.09+.31*(1-reach)*lift-.84*reach,side*(rear?.145:.21),rear?0:side*.21)
  })
 }
 function light(color,x,y,z,strength){
@@ -174,13 +193,13 @@ export function creature(g,t,look){
  const x=atDoor||death||!g.visible?.5:g.target.x
  const turn=g.pending?T.MathUtils.smoothstep(g.retreat,.07,.46):0
  const direction=g.pending?(g.startX>0?-1:1):1
- const phase=atDoor?t*2:(6.4-distance)*5.4+(g.pending?(distance-g.startDepth)*10.8:0)
- const crouch=T.MathUtils.smoothstep(distance,1.7,4.9)
- const sway=1.11-.31*crouch+Math.sin(phase*2)*(.025+.046*crouch)+.016*Math.sin(t*3.4)
+ const phase=atDoor?t*2:(6.4-distance)*3.61+(g.pending?(distance-g.startDepth)*7.22:0)
+ const crouch=T.MathUtils.smoothstep(distance,1.38,3.65)
+ const sway=1.11+.595*crouch+Math.sin(phase*2)*(.025+.046*crouch)+.016*Math.sin(t*3.4)
  root.position.set((x-.5)*.96*(distance-.4),0,-distance)
  root.rotation.y=(.5-x)*.54+direction*turn*PI+Math.sin(phase)*.19*crouch
- body.position.y=sway;body.scale.y=1+.048*Math.sin(t*4)
- body.rotation.set(.22*crouch-.52*g.flash,Math.cos(phase)*.19*crouch,Math.sin(phase)*.135)
+ body.position.set(.073*Math.cos(phase)*crouch,sway,0);body.scale.y=1+.048*Math.sin(t*4)
+ body.rotation.set(.18*crouch-.52*g.flash,Math.cos(phase)*.19*crouch,Math.sin(phase)*.091)
  const recoil=g.pending?Math.sin(Math.PI*g.retreat):0
  head.rotation.set(.07-.32*crouch+Math.sin(t*2)*.06-g.flash*2,
   (.5-x)*.8+look*.13-Math.cos(phase)*.16*crouch-direction*.72*recoil,
@@ -194,7 +213,7 @@ export function creature(g,t,look){
   clear.z=block.dz
   clear.x=block.runnerX-root.position.x
  }
- for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.1-distance)),clear)
+ for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.48-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)
  key.intensity=1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)
  ambient.intensity=1.13
