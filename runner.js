@@ -3,6 +3,42 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const loader=new T.TextureLoader()
 
+// Keep wounds in the actors' original texture coordinates so the skinning
+// carries them through a stumble. Both humans and impostors have wounds.
+function distress(mat,head,id){
+ mat.customProgramCacheKey=()=>head?'face-wound':'fabric-wound'
+ mat.onBeforeCompile=s=>{
+  s.uniforms.injury={value:id*.793}
+  s.fragmentShader='uniform float injury;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 p=vec2(vMapUv.x,1.-vMapUv.y);
+   vec2 cell=floor(p*181.);
+   float spatter=fract(sin(dot(cell,vec2(42.3,13.7)))*14731.);
+   float mottling=texture2D(map,fract(p*2.8)).g;
+   float blood=0.;
+   ${head?`
+   p.x=mix(p.x,1.-p.x,step(.0,sin(injury)));
+   float slash=abs(p.x-.40+.49*(p.y-.26)+.004*sin(p.y*145.)+.007*mottling);
+   float mask=smoothstep(.13,.21,p.y)*(1.-smoothstep(.34,.43,p.y));
+   float cut=mask*(1.-smoothstep(.001,.009,slash));
+   float trail=abs(p.x-.37-.006*sin(57.*p.y+injury));
+   blood=mask*(1.-smoothstep(.004,.027,slash))*(.55+.45*mottling);
+   blood+=smoothstep(.29,.33,p.y)*(1.-smoothstep(.37,.51,p.y))*(1.-smoothstep(.001,.006,trail));
+   blood+=step(.93,spatter)*mask*(1.-smoothstep(.015,.094,slash));
+   diffuseColor.rgb*=1.-.54*mask*(1.-smoothstep(.01,.07,slash));
+   `:`
+   float cut=0.;
+   float area=sin(18.*p.x+injury)*cos(24.*p.y)+.4*sin(42.*p.y+16.*p.x);
+   blood=smoothstep(.76,1.18,area+.25*mottling)*(.51+.35*spatter)+step(.991,spatter)*.58;
+   `}
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.003,.006),clamp(blood,0.,1.));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,0.,.001),cut);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=mix(roughnessFactor,.32,clamp(blood+cut,0.,1.));
+  `)
+ }
+}
 const cast=[5,-4,1,9,-2,3,-8,6,2,-6,7]
 const q=new T.Quaternion(),turn=new T.Euler()
 let bones
@@ -15,6 +51,7 @@ export const scanReady=Promise.all(cast.map(async (number,index)=>{
   const map=await loader.loadAsync(url+part+(cut?'.png':'.jpg'))
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   materials[part]=new T.MeshStandardMaterial({map,roughness:.75,alphaTest:cut?.39:0,side:cut?T.DoubleSide:T.FrontSide})
+  if(!cut)distress(materials[part],part==='head',index)
  }))
  actor.updateMatrixWorld(true)
  actor.traverse(o=>{

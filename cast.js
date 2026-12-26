@@ -62,7 +62,22 @@ export function face(parent){
   float wound=abs(length((fleshUV-vec2(.0,.79))*vec2(1.86,1.))-.184);
   float smear=(1.-smoothstep(.014,.045+pore*.23,wound))*smoothstep(.48,.67,fleshUV.y);
   float wet=clamp(max(drip,smear)*(.81+pore),0.,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.99,.025,.035)+vec3(.024,0.,0.),wet);
+  float y=fleshUV.y;
+  float x=fleshUV.x;
+  float scar=abs(x-.258+.24*(y-.41)+.009*sin(y*57.)+.035*(pore-.15));
+  float tear=(1.-smoothstep(.007,.044,scar))*smoothstep(.15,.32,y)*(1.-smoothstep(.55,.73,y));
+  float run=abs(tearX-.143-.014*sin(23.*y));
+  float rivulet=(1.-smoothstep(.003,.013+.027*pore,run))*smoothstep(.28,.39,y);
+  float lips=1.-smoothstep(.036,.098+pore*.15,wound);
+  wet=max(wet,max(tear,rivulet));
+  wet=max(wet,lips*smoothstep(.49,.64,y));
+  float socket=length((vec2(abs(x),y)-vec2(.176,.28))*vec2(1.,1.42));
+  diffuseColor.rgb*=.055+.945*smoothstep(.05,.121,socket);
+  vec3 blood=vec3(.086+.19*pore,.0018,.0034)*(.67+.7*sin(9.*x+3.*y)*sin(17.*y));
+  diffuseColor.rgb=mix(diffuseColor.rgb,blood,clamp(wet*1.24,0.,1.));
+  diffuseColor.rgb*=1.-.83*tear*(1.-smoothstep(.002,.01,scar));
+  float pupil=length((vec2(abs(x),y)-vec2(.176,.28))*vec2(1.9,1.));
+  totalEmissiveRadiance+=vec3(1.,.49,.22)*(1.-smoothstep(.004,.014,pupil));
   `).replace('#include <roughnessmap_fragment>',`
   #include <roughnessmap_fragment>
   roughnessFactor=mix(roughnessFactor,.24,wet);
