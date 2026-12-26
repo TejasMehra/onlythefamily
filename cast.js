@@ -52,6 +52,21 @@ export function face(parent){
  const m=new T.MeshStandardMaterial({map,vertexColors:true,bumpMap:map,bumpScale:.003,roughness:.54})
  // Add a grazing wet sheen without brightening the sockets.
  m.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+  #include <map_fragment>
+  vec2 fleshUV=vec2(vMapUv.x-.5,1.-vMapUv.y);
+  float pore=texture2D(map,fract(3.7*vMapUv)).g;
+  float tearX=abs(fleshUV.x+.009*sin(fleshUV.y*32.)+.017*sin(fleshUV.y*9.));
+  float drip=1.-smoothstep(.004,.027+pore*.052,abs(tearX-.174));
+  drip*=smoothstep(.29,.35,fleshUV.y)*(1.-smoothstep(.43,.91,fleshUV.y+fleshUV.x*.53));
+  float wound=abs(length((fleshUV-vec2(.0,.79))*vec2(1.86,1.))-.184);
+  float smear=(1.-smoothstep(.014,.045+pore*.23,wound))*smoothstep(.48,.67,fleshUV.y);
+  float wet=clamp(max(drip,smear)*(.81+pore),0.,1.);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.99,.025,.035)+vec3(.024,0.,0.),wet);
+  `).replace('#include <roughnessmap_fragment>',`
+  #include <roughnessmap_fragment>
+  roughnessFactor=mix(roughnessFactor,.24,wet);
+  `)
   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
   float grazing=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
   outgoingLight+=grazing*diffuseColor.rgb*vec3(.13,.21,.25);

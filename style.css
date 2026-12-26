@@ -79,3 +79,16 @@ h2{font:400 46px/1.05 'Anton';margin:16px 0;text-transform:uppercase}
  #controls button{padding:5px;font-size:16px}#line{font-size:17px;padding:3px 10px}#bar{margin:2px 0 4px}#chapter{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
+
+/* The three detents fill as the door is forced shut. */
+.jammed #controls #close.lit{
+ background:linear-gradient(90deg,transparent 32%,#100402 32% 34%,transparent 34% 65%,#100402 65% 67%,transparent 67%) bottom/100% 5px no-repeat,
+ linear-gradient(90deg,#fff var(--hits),#470905 var(--hits)) bottom/100% 5px no-repeat,#b11911;
+ border-color:#ff8873
+}
+#controls button:disabled{opacity:.52}
+#controls button:not(:disabled):active{transform:translateY(2px)}
+#bar{position:relative}
+#fill{box-shadow:0 0 8px #fff6}
+.panic #fill{background:#fc5647;box-shadow:0 0 12px #fa4429}
+#chapter{background:linear-gradient(90deg,#080705be,transparent);padding:7px 22px 7px 12px;border-left:2px solid #983127}

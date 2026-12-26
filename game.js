@@ -15,13 +15,14 @@ let ac,bus,muted=false
 const clips={}
 const base=new Audio('./shaft.mp3');base.loop=true;base.volume=.42
 const chapters=['','','King Von / The Code','King Von / War Wit Us','Lil Durk / The Voice','King Von / Twin Nem','King Von / Why He Told','King Von / Crazy Story','Lil Durk / No Auto Durk','King Von / Welcome to O’Block']
-const music=new Audio('./pressure.mp3')
+const music=new Audio('./undertow.mp3')
 let personal='',preview=false
 music.loop=true;music.volume=.4
 function useMusic(){
  music.play().catch(()=>{})
 }
 $('preview').onclick=()=>{
+ if(!personal&&music.src.endsWith('after.mp3'))music.src='./undertow.mp3'
  preview=!preview
  if(preview){music.volume=.55;useMusic()}else music.pause()
  $('preview').textContent=preview?'Ⅱ':'▶'
@@ -40,7 +41,7 @@ function unlock(){
  base.play().catch(()=>{});useMusic()
  if(!ac&&window.AudioContext){
   ac=new AudioContext();bus=ac.createGain();bus.gain.value=muted?0:.79;bus.connect(ac.destination)
-  for(let n of ['door','knock','breath','steps','caught'])
+  for(let n of ['door','knock','breath','steps','caught','slam'])
    fetch('./'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>clips[n]=b).catch(()=>{})
  }
  ac?.resume()
@@ -82,7 +83,7 @@ function event(m){
   if(g.rescued<g.total)play('steps',.66,-.86,1.25);say('+1 aboard • flash restored',.6)
  }
  if(m==='closing'){play('door',.8,0,1.8);tone(72,24,.67,.46)}
- if(m==='jam'||m==='breach')play('knock',.9)
+ if(m==='jam'||m==='breach')play('slam',.77,0,m==='jam'?.78:1.19)
  if(m==='closing'&&g.banked){tone(622,622,.2,.12);tone(931,931,.26,.1,'sine',.09)}
  if(m==='bang'||m==='sealed')tone(114,21,.55,.64,'triangle')
  if(m==='death'){tone(61,20,1.9,.8);play('caught',.88)}
@@ -101,7 +102,7 @@ function title(){
 }
 function begin(isDaily){
  if(!loaded)return
- if(!personal){music.src='./pressure.mp3'};unlock();daily=isDaily;ended=false;until=0
+ if(!personal){music.src='./undertow.mp3'};unlock();daily=isDaily;ended=false;until=0
  ride=new Ride(daily?Math.floor(Date.now()/86400000):Math.floor(Math.random()*4294967296),event)
  document.body.className='playing';$('home').hidden=$('foot').hidden=true;$('hud').hidden=$('pause').hidden=false
  event('travel')
@@ -177,11 +178,29 @@ function caption(g){
   default:return ''
  }
 }
+// A false breach is confined to travel, when there is no player input deadline.
+function intrusion(g){
+ if(g.phase!=='travel'||g.floor===10)return
+ const first=9-(g.seed%2),second=5-((g.seed>>>3)%3)
+ if(g.floor!==first&&g.floor!==second)return
+ const age=g.t-(.39+((g.seed>>>g.floor)%26)*.01)
+ if(age<-.15||age>.55)return
+ g.intrusion=age
+ if(age>=0&&g.lastStrike!==g.floor){
+  g.lastStrike=g.floor
+  play('slam',.76,g.floor===first?-.53:.48,g.floor===first?1.12:.84)
+ }
+}
 function hud(g){
+ g.intrusion=null
+ intrusion(g)
+ document.body.classList.toggle('jammed',g.phase==='jam')
+ $('close').style.setProperty('--hits',((3-(g.press||3))/3*100)+'%')
+
  if(g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
  const danger=g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2
- music.volume+=( (danger?.065:g.calling?.43:.23)-music.volume)*.11
+ music.volume+=( (g.intrusion!=null?.002:danger?.065:g.calling?.43:.23)-music.volume)*.11
  $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'+(g.chain>1?'  ×'+g.chain:'')
  const line=caption(g)
  if($('line').textContent!==line)$('line').textContent=line
@@ -194,7 +213,7 @@ function hud(g){
  document.body.classList.toggle('panic',danger)
  $('close').classList.toggle('lit',g.phase==='jam'||open&&g.rescued===g.total)
  $('close').disabled=!['open','jam'].includes(g.phase)
- $('hud').hidden=g.phase==='death'
+ $('hud').hidden=g.phase==='death'||g.intrusion!=null
 }
 function loop(now){
  requestAnimationFrame(loop)

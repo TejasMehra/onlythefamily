@@ -1,4 +1,4 @@
-# OTF • Last Ride — local edition 5
+# OTF • Last Ride — local edition 6
 
 Double-click **Play Last Ride.command** on this Mac. It serves the build only on loopback and opens your browser. Close its terminal when you finish. For development use `npm run dev`. Run `npm run build` after editing the source.
 
@@ -12,7 +12,7 @@ Consecutive closes within 1.15 seconds of the last rescue earn a growing score b
 
 ## Local assets
 
-The rigged character is the [3DPeople free Vivian scan](https://3dpeople.com/en/free-3dpeople/) with original runtime animation and material variations. One scan is reused. See [3DPeople terms](https://3dpeople.com/en/terms-and-conditions/). To recover the pack from the original free rigged sample, extract the FBX and tex archives. Run `node prepare-scan.mjs /path/to/30017_w_Vivian.fbx`. Put the D and N textures and the Tshirt, Pant and Hair masks in public/local as diffuse.jpg, normal.jpg, shirt.jpg, jeans.jpg and hair.jpg. Use 4096px diffuse and 2048px remaining maps.
+The eleven adult rigs come from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) under MIT. See public/Rocketbox-LICENSE.txt. Local builds read converted assets from public/local. To regenerate, place each adult FBX and its corresponding color TGAs together under source/cast/<adult name>/ and run `for f in source/cast/*/*.fbx; do node prepare-cast.mjs "$f"; done` with ffmpeg installed. The cast uses Male_Adult_01, 02, 03, 05, 06, 07, 09 and Female_Adult_02, 04, 06, 08. Run npm run build after converting.
 
 The two original drill instrumentals are separate from the written King Von and Lil Durk references. My Track plays a local file while the page stays open.
 

@@ -126,6 +126,21 @@ export function draw(t,game,mouse){
    c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.46+Math.sin(t*70)*10,s,s)
   }
  }
+ if(g.intrusion!=null){
+  const age=g.intrusion
+  fill(0,0,W,H,'#030201eb')
+  if(age>=0&&age<.43){
+   const side=g.floor>5?-1:1,u=Math.min(1,age/.19)
+   const attacker=creature({...g,phase:'death',t:.22+u*.21,ambush:side},t,0)
+   const size=Math.max(W,H)*(.79+.47*u)
+   c.save()
+   c.translate(W*(.5+side*.26*(1-u))+Math.sin(age*131)*9,H*.51)
+   c.rotate(side<0?-.48+u*.28:Math.PI-.27*u)
+   c.globalAlpha=Math.min(1,(.43-age)*12)
+   c.drawImage(attacker,-size*.5,-size*.485,size,size)
+   c.restore()
+  }
+ }
  c.save();c.translate(Math.random()*-255,Math.random()*-255);fill(0,0,W+256,H+256,noise);c.restore()
  present(t,g)
 }

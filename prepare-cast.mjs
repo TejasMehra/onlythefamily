@@ -1,4 +1,4 @@
-// Local-only conversion of the free 3DPeople FBX. No model data is committed.
+// Convert Microsoft Rocketbox adult FBX exports and adjacent color maps for local play.
 import * as T from 'three'
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
