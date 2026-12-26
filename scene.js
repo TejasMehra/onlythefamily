@@ -68,11 +68,28 @@ function hallway(t,g,mouse){
  const bg=[8,4].includes(g.floor)?images.laundry:[6,3].includes(g.floor)?images.red:g.garage?images.garage:images.hallway
  c.save();c.beginPath();c.rect(0,0,674,701);c.clip()
  c.drawImage(bg,-5,-3,684,707)
- for(let i=0;i<28;i++){
-  let y=496+i*7
-  c.drawImage(bg,0,(y+3)*bg.height/707,bg.width,7.5*bg.height/707,-5+Math.sin(t*2+i*42)*1.7,y,684,7.5)
+ // The corridor floor reflects the actual overhead lights. Advect the
+ // mirrored sample along intersecting ripples from the leaking ceiling.
+ c.save()
+ for(let i=0;i<62;i++){
+  const y=475+i*3.7,v=i/62
+  const wave=Math.sin(1.66*i+t*3.6)+.58*Math.sin(3.14*i-t*5.4)
+  const shift=(1+4*v)*wave+g.impact*3*Math.sin(i*3)
+  c.globalAlpha=.17+v*.22+.04*wave
+  c.drawImage(bg,0,Math.max(0,(350-5*i+wave*4))*bg.height/707,bg.width,6*bg.height/707,-6+shift,y,686,4.15)
  }
-
+ c.globalAlpha=1
+ c.globalCompositeOperation='screen'
+ for(let i=0;i<12;i++){
+  const u=(t*(.56+.043*i)+i*.739)%1,x=39+(i*145)%580,y=498+(i*83)%190
+  c.globalAlpha=.36*(1-u)**2
+  c.strokeStyle='#bce1ea';c.lineWidth=.85
+  for(const r of [u*52,u*52-9]){
+   if(r<=0)continue
+   c.beginPath();c.ellipse(x,y,r,r*.17,0,0,Math.PI*2);c.stroke()
+  }
+ }
+ c.restore()
  if(g.visible||g.phase==='jam'||g.phase==='open')figure(g,t,mouse)
  const [mx,my]=aim(mouse.x,mouse.y)
  let beam=c.createRadialGradient(mx*674,my*701,10,mx*674,my*701,340)
@@ -132,6 +149,21 @@ export function draw(t,game,mouse){
    let s=Math.min(Math.max(W,H),H*1.45)*(.94+Math.min(.24,(g.t-.22)*.82))
    c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.54+Math.sin(t*70)*10,s,s)
   }
+ }
+ // Persistent, seeded spray from a shoulder impact. Keep the sightline clear.
+ if(g.hitIndex>=0&&g.phase==='open'&&!g.checking){
+  const age=Math.max(0,g.t-g.hitTime)
+  const side=(g.person+g.hitIndex)%2?1:-1
+  c.save()
+  for(let i=1;i<=58;i++){
+   const k=(i*37%59)/59,r=(1+9*k**5)*unit
+   const x=W*(.5+side*(.24+.255*Math.sin(i*17)**2))
+   const y=H*(.14+.67*((i*73)%89)/89)+Math.min(78,age*14)*k*k
+   c.globalAlpha=.78*Math.min(1,age*13)*Math.max(0,1-age*.11)
+   c.fillStyle='#470003';c.beginPath();c.ellipse(x,y,r,r*(1+k*k*age*.36),.09,0,Math.PI*2);c.fill()
+   if(r>3)fill(x-r*.6,y-r*.6,r*.43,1,'#c26056')
+  }
+  c.restore()
  }
  c.save();c.translate(Math.random()*-255,Math.random()*-255);fill(0,0,W+256,H+256,noise);c.restore()
  present(t,g)

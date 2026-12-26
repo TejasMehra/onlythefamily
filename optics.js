@@ -30,10 +30,26 @@ export function optics(target,source){
   vec3 a=texture(src,p).rgb;
   return a*max(0.,max(a.r,max(a.g,a.b))-.47);
  }
+ // Refraction at the meniscus of sliding droplets on the cabin glass.
+ vec3 drop(vec2 uv0, float scale,float rate){
+  vec2 grid=uv0*vec2(px.y/px.x,1.)*scale;
+  float seed=grain(vec2(floor(grid.x),scale));
+  grid.y-=time*rate*(.18+.82*seed)+seed*42.;
+  vec2 id=floor(grid);
+  float k=grain(id+scale);
+  vec2 q=fract(grid)-vec2(.21+.58*grain(id.yx+7.),.55);
+  q.x+=.025*sin(10.*q.y+seed*54.);
+  q.y*=.69;
+  float h=1.-smoothstep(.024,.057+.084*k,length(q));
+  float tail=(1.-smoothstep(.002,.022,abs(q.x)))*smoothstep(.0,.23,-q.y)*(1.-smoothstep(.25,.38,-q.y));
+  return vec3(q*h,h*.6+tail*.25)*step(.74,k);
+ }
  void main(){
   vec2 d=uv-.5;
   float r=dot(d,d);
   vec2 st=.5+d*(.985+r*.029);
+  vec3 film=(drop(uv,9.,.43)+drop(uv,22.,.14))*smoothstep(.19,.51,length(d));
+  st+=film.xy*.092;
   vec2 fringe=d*r*(.004+.015*stress);
   vec3 color=vec3(texture(src,st+fringe).r,texture(src,st).g,texture(src,st-fringe).b);
   vec3 halo=vec3(0.);
@@ -48,6 +64,7 @@ export function optics(target,source){
   color=(color-.062)*1.105+.052;
   color*=mix(vec3(.85,.98,1.04),vec3(1.06,1.,.94),smoothstep(.02,.61,l));
   color+=low*(1.-smoothstep(0.,.32,l));
+  color+=film.z*(vec3(.07,.092,.11)+2.6*max(0.,-film.y));
   color+=halo*(.45+flash);
   color*=1.-r*(.54+stress*.65);
   color+=vec3(.2,.008,.002)*stress*r*(.73+.26*sin(time*13.));
