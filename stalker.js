@@ -65,9 +65,10 @@ for(let s of [-1,1]){
 }
 const skull=face(head)
 // Anchor the broken teeth to the same deforming lip vertices as the skin.
+const enamel=new T.MeshStandardMaterial({color:0x786050,roughness:.38})
 const teeth=[]
 for(const lower of [false,true])for(let i=-5;i<=5;i++){
- const u=.5+i*.011,v=(lower?.899:.625)+(lower?-1:1)*.035*(i/5)**2
+ const u=.5+i*.011,v=(lower?.93:.591)+(lower?-1:1)*.035*(i/5)**2
  const {position,uv}=skull.geometry.attributes
  let index=0,best=Infinity
  for(let j=0;j<uv.count;j++){
@@ -75,11 +76,11 @@ for(const lower of [false,true])for(let i=-5;i<=5;i++){
   const error=(uv.getX(j)-u)**2+(1-uv.getY(j)-v)**2
   if(error<best){best=error;index=j}
  }
- const size=.014+rand()*.019+(Math.abs(i)===4?.021:0)
- const tooth=tissue(head,[[0,0,0],[0,(lower?1:-1)*size*.48,.002],[.004*(rand()-.5),(lower?1:-1)*size,-.003]],[.003,.0037,.0002],bone)
+ const size=.009+rand()*.014+(Math.abs(i)===4?.013:0)
+ const tooth=tissue(head,[[0,0,0],[0,(lower?1:-1)*size*.48,.002],[.004*(rand()-.5),(lower?1:-1)*size,-.003]],[.002,.0027,.0002],enamel)
  const base=new V().fromBufferAttribute(position,index)
  const delta=new V().fromBufferAttribute(skull.geometry.morphAttributes.position[0],index).sub(base)
- base.x=i*.0052;base.z+=.004
+ base.x=i*.0052;base.z+=.001
  teeth.push({tooth,base,delta})
 }
 head.scale.set(.86,1.06,1.13)
