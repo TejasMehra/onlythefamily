@@ -167,7 +167,12 @@ export function draw(t,game,mouse){
  if(!g.checking&&g.pulse>.07||travel&&Math.sin(t*17)>.95)fill(0,0,W,H,'#07040375')
  if(g.phase==='death'){
   fill(0,0,W,H,'black')
-  if(g.t>.22&&g.t<1.36){
+  if(g.cause==='impostor'&&g.t<.44){
+   const mask=Object.assign(Object.create(g),{phase:'open',checking:true,suspect:g.rescued,impostor:true})
+   const scale=H*(1.55+g.t*5)
+   c.drawImage(creature(mask,t,0),W/2-scale*.574,H*.5-scale*.34,scale,scale)
+   fill(0,0,W,H,'#8b000046')
+  }else if(g.t>.22&&g.t<1.36){
    let s=Math.min(Math.max(W,H),H*1.45)*(.94+Math.min(.24,(g.t-.22)*.82))
    c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.54+Math.sin(t*70)*10,s,s)
   }

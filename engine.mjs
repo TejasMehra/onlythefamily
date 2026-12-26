@@ -23,7 +23,7 @@ export class Ride{
   this.first=this.floor===9?4.6:3.6+this.rand()*1.25
   this.times=[this.first,this.first+2.35+this.rand()*.95]
   this.person=Math.floor(this.rand()*4)
-  this.checking=false;this.watch=0
+  this.committed=false;this.checking=false;this.watch=0
   const roll=randomFrom((this.seed^Math.imul(this.floor,0x9e3779b1))>>>0)
   this.suspect=[8,7,5,4,3].includes(this.floor)?Math.floor(roll()*this.total):-1
   this.impostor=this.floor===8||this.floor!==7&&roll()<.55
@@ -43,7 +43,7 @@ export class Ride{
   this.speed=next
   if(this.elapsed<this.times[this.rescued])return
   this.elapsed=this.times[this.rescued]
-  this.rescued++;this.speed=0
+  this.rescued++;this.speed=0;this.committed=false
   if(this.rescued===this.total){this.calling=false;this.quick=1.15}
   this.saved++;this.film=Math.min(4,this.film+1)
   this.score+=200+this.streak*30;this.emit('board')
@@ -70,7 +70,7 @@ export class Ride{
    this.banished++;this.flash=.25;this.film=Math.min(4,this.film+1)
    this.emit('banish')
   }else this.emit('trust')
-  this.calling=true
+  this.committed=true;this.calling=true
  }
  get retreat(){
   return this.pending?1-this.pending/this.duration:0
@@ -115,7 +115,7 @@ export class Ride{
  }
  call(down){
   if(this.checking)return
-  if(!down)this.calling=false
+  if(!down&&!this.committed)this.calling=false
   else if((this.phase==='open'||this.phase==='opening')&&this.rescued<this.total)this.calling=true
  }
  appear(){

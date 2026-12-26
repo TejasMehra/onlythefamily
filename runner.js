@@ -5,11 +5,13 @@ const loader=new T.TextureLoader()
 
 // Keep wounds in the actors' original texture coordinates so the skinning
 // carries them through a stumble. Both humans and impostors have wounds.
+const possessed={value:0}
 function distress(mat,head,id){
  mat.customProgramCacheKey=()=>head?'face-wound':'fabric-wound'
  mat.onBeforeCompile=s=>{
+  s.uniforms.possessed=possessed
   s.uniforms.injury={value:id*.793}
-  s.fragmentShader='uniform float injury;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform float injury,possessed;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vec2(vMapUv.x,1.-vMapUv.y);
    vec2 cell=floor(p*181.);
@@ -18,6 +20,9 @@ function distress(mat,head,id){
    float blood=0.;
    ${head?`
    p.x=mix(p.x,1.-p.x,step(.0,sin(injury)));
+   float socket=length((vec2(abs(p.x-.5),p.y)-vec2(.066,.274))*vec2(.85,1.6));
+   float hollow=possessed*(1.-smoothstep(.021,.057,socket));
+   diffuseColor.rgb*=1.-.99*hollow;
    float slash=abs(p.x-.40+.49*(p.y-.26)+.004*sin(p.y*145.)+.007*mottling);
    float mask=smoothstep(.13,.21,p.y)*(1.-smoothstep(.34,.43,p.y));
    float cut=mask*(1.-smoothstep(.001,.009,slash));
@@ -79,6 +84,7 @@ export function crew(scene){
   const left=g.times[g.rescued]-g.elapsed
   if(left>4.9)return false
   const id=((g.bait?5:0)+[0,0,10,8,7,5,4,2,1,0][g.floor]+g.rescued)%11,side=(g.person+g.rescued)%2?1:-1
+  possessed.value=g.bait?1:0
   const {actor,rig}=cast[id]
   bones=rig
   if(root.children[0]!==actor){root.clear();root.add(actor)}
@@ -112,12 +118,12 @@ export function crew(scene){
    rotate('Spine1',.07+.02*Math.sin(t*3))
    rotate('Spine2',0)
    rotate('Head',-.065,.055*Math.sin(t*2),g.bait?-.89+.035*Math.sin(17*t):.05*Math.sin(t*2))
-   rotate('MJaw',g.bait?.42:.06+.065*Math.sin(t*5))
+   rotate('MJaw',g.bait?.27:.06+.065*Math.sin(t*5))
    for(const s of [-1,1])rotate((s===1?'L_':'R_')+'UpperArm',0,0,-s*.65)
    root.updateMatrixWorld(true)
    const anchor=rig.get('Head').o.getWorldPosition(new T.Vector3())
-   root.position.y+=1.31-anchor.y
-   root.position.z+=-.79-anchor.z
+   root.position.y+=1.37-anchor.y
+   root.position.z+=-.97-anchor.z
   }
   return true
  }

@@ -99,6 +99,7 @@ function event(m){
  if(m==='jam'||m==='breach')play('slam',.77,0,m==='jam'?.78:1.19)
  if(m==='closing'&&g.banked){tone(622,622,.2,.12);tone(931,931,.26,.1,'sine',.09)}
  if(m==='bang'||m==='sealed')tone(114,21,.55,.64,'triangle')
+ if(m==='death'&&g.cause==='impostor')play('slam',.65,0,1.18)
  if(m==='death'){tone(61,20,1.9,.8);play('caught',.88)}
 }
 const help='<strong>AT THE WATERLINE</strong> A crooked neck and no reflection mean a demon. Choose REJECT. Scars alone mean nothing. Choose LET IN for a human. Rejecting a human ends the stop.<br><br><strong>1 · HOLD CALL</strong> or W to bring your crew in. Fill the bar for each person. Calling draws the crawler closer.<br><br><strong>2 · TAP THE CRAWLER</strong> to flash it. Aim for the face. Each rescue restores a flash. The first point-blank hit per stop is free.<br><br><strong>3 · CLOSE</strong> or Space when everyone’s in. Leave early if you have to. If the doors jam, hit Close three times.'
@@ -159,9 +160,11 @@ function calling(on){
  ride.call(on)
 }
 $('call').onpointerdown=e=>{
- e.preventDefault();$('call').setPointerCapture(e.pointerId);calling(true)
+ e.preventDefault()
+ if(ride?.checking){calling(true);return}
+ $('call').setPointerCapture(e.pointerId);calling(true)
 }
-$('call').onlostpointercapture=()=>calling(false)
+$('call').onlostpointercapture=()=>{if(!ride?.committed)calling(false)}
 $('call').oncontextmenu=e=>e.preventDefault()
 addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyW')calling(true)})
 addEventListener('keyup',e=>{if(e.code==='KeyW')calling(false)})
@@ -206,7 +209,7 @@ function hud(g){
  document.body.classList.toggle('jammed',g.phase==='jam')
  $('close').style.setProperty('--hits',((3-(g.press||3))/3*100)+'%')
 
- if(g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
+ if(watch||g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
  const danger=!watch&&!g.pending&&(g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2)
  music.volume+=( (watch?.04:anger?.023:danger?.065:g.calling?.43:.23)-music.volume)*.11
