@@ -64,6 +64,27 @@ function figure(g,t,mouse){
  }
  c.drawImage(canvas3D,0,0,674,701)
 }
+function threshold(g,t){
+ const portrait=creature(g,t,0)
+ fill(0,0,674,701,'#0206068a')
+ glow(337,207,300,'#91c7c340')
+ const water=382
+ c.save();c.beginPath();c.rect(0,0,674,water);c.clip()
+ c.drawImage(portrait,0,0,674,701)
+ c.restore()
+ fill(0,water,674,701-water,'#071316db')
+ for(let i=0;i<245;i+=3){
+  const dx=(2+i*.027)*(Math.sin(t*3+i*.36)+.49*Math.sin(i*.97-t*2))
+  c.globalAlpha=.26
+  c.drawImage(images.hallway,0,(water-i)*images.hallway.height/701,images.hallway.width,4,dx-10,water+i,694,3.4)
+  if(!g.bait){
+   c.globalAlpha=.89-i/410
+   c.drawImage(portrait,0,(water-i*1.47-5)*portrait.height/701,portrait.width,6,dx,water+i,674,3.5)
+  }
+ }
+ c.globalAlpha=1
+ for(let i=0;i<10;i++)fill(87+i*14,water+3*i,496-i*24,.85,'#b5f9ff36')
+}
 function hallway(t,g,mouse){
  const bg=[8,4].includes(g.floor)?images.laundry:[6,3].includes(g.floor)?images.red:g.garage?images.garage:images.hallway
  c.save();c.beginPath();c.rect(0,0,674,701);c.clip()
@@ -90,6 +111,7 @@ function hallway(t,g,mouse){
   }
  }
  c.restore()
+ if(g.checking){threshold(g,t);c.restore();return}
  if(g.visible||g.phase==='jam'||g.phase==='open')figure(g,t,mouse)
  const [mx,my]=aim(mouse.x,mouse.y)
  let beam=c.createRadialGradient(mx*674,my*701,10,mx*674,my*701,340)
@@ -117,7 +139,7 @@ function hallway(t,g,mouse){
 export function draw(t,game,mouse){
  if(!game)return
  const g=game
- const travel=g.phase==='travel',danger=g.phase==='jam',quake=g.phase==='open'&&g.visible?.12+3*g.impact:g.phase==='sealed'&&g.rescued?12*Math.exp(-g.t*5):danger?4:travel?1.4:.12
+ const travel=g.phase==='travel',danger=g.phase==='jam',quake=g.checking?0:g.phase==='open'&&g.visible?.12+3*g.impact:g.phase==='sealed'&&g.rescued?12*Math.exp(-g.t*5):danger?4:travel?1.4:.12
  bx+=((mouse.x/W-.5)*15-bx)*.045;by+=((mouse.y/H-.5)*9-by)*.045
  const x=W/2-unit*836+bx+Math.sin(t*1.24)*2+quake*Math.sin(t*55)
  const y=H/2-unit*470+by+Math.cos(t*1.85)*2+quake*Math.cos(t*63)-(W/H<.82?H*.062:0)
@@ -142,7 +164,7 @@ export function draw(t,game,mouse){
  const shade=c.createRadialGradient(W/2,H*.45,Math.min(W,H)*.22,W/2,H*.45,Math.max(W,H)*.64)
  shade.addColorStop(0,'#01050700');shade.addColorStop(.66,'#08060163');shade.addColorStop(1,'#020202fa')
  fill(0,0,W,H,shade)
- if(g.pulse>.07||travel&&Math.sin(t*17)>.95)fill(0,0,W,H,'#07040375')
+ if(!g.checking&&g.pulse>.07||travel&&Math.sin(t*17)>.95)fill(0,0,W,H,'#07040375')
  if(g.phase==='death'){
   fill(0,0,W,H,'black')
   if(g.t>.22&&g.t<1.36){

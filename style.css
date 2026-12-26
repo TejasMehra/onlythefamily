@@ -92,3 +92,8 @@ h2{font:400 46px/1.05 'Anton';margin:16px 0;text-transform:uppercase}
 #fill{box-shadow:0 0 8px #fff6}
 .panic #fill{background:#fc5647;box-shadow:0 0 12px #fa4429}
 #chapter{background:linear-gradient(90deg,#080705be,transparent);padding:7px 22px 7px 12px;border-left:2px solid #983127}
+.watch #line{background:#060808ea;color:#fff6e5;border-bottom:1px solid #c4b094}
+.watch #close{border-color:#d34a39;color:#ff9c86}
+.watch #goal{color:#ffddaf}
+.watch #fill{background:#ffc778}
+.watch #controls svg{display:none}

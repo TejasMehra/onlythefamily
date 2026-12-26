@@ -78,7 +78,7 @@ export function crew(scene){
   if(g.phase!=='open'||g.rescued===g.total)return false
   const left=g.times[g.rescued]-g.elapsed
   if(left>4.9)return false
-  const id=([0,0,10,8,7,5,4,2,1,0][g.floor]+g.rescued)%11,side=(g.person+g.rescued)%2?1:-1
+  const id=((g.bait?5:0)+[0,0,10,8,7,5,4,2,1,0][g.floor]+g.rescued)%11,side=(g.person+g.rescued)%2?1:-1
   const {actor,rig}=cast[id]
   bones=rig
   if(root.children[0]!==actor){root.clear();root.add(actor)}
@@ -104,6 +104,20 @@ export function crew(scene){
    // Arms hang in the rotated upper-arm frame. Fold forearms toward the sternum.
    rotate(prefix+'Forearm',-.45-.65*run-.18*a,-s*.19,-s*.15)
    rotate(prefix+'Hand',0,-s*.15,-s*.125)
+  }
+  if(g.checking){
+   root.rotation.set(0,0,0)
+   root.position.set(0,0,-.82)
+   rotate('Pelvis',0)
+   rotate('Spine1',.07+.02*Math.sin(t*3))
+   rotate('Spine2',0)
+   rotate('Head',-.065,.055*Math.sin(t*2),g.bait?-.89+.035*Math.sin(17*t):.05*Math.sin(t*2))
+   rotate('MJaw',g.bait?.42:.06+.065*Math.sin(t*5))
+   for(const s of [-1,1])rotate((s===1?'L_':'R_')+'UpperArm',0,0,-s*.65)
+   root.updateMatrixWorld(true)
+   const anchor=rig.get('Head').o.getWorldPosition(new T.Vector3())
+   root.position.y+=1.31-anchor.y
+   root.position.z+=-.79-anchor.z
   }
   return true
  }

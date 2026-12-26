@@ -186,7 +186,7 @@ export function creature(g,t,look){
  }
  const atDoor=['jam','breach','title'].includes(g.phase)&&!g.pending,death=g.phase==='death'
  const distance=death?Math.max(1.32,3.42-g.t*5.6):atDoor?1.27:g.depth
- root.visible=g.visible||atDoor||death
+ root.visible=!g.checking&&(g.visible||atDoor||death)
  const occupied=runners(g,t)
  if(!root.visible&&!occupied)return null
  const block=occupied?g.blocking:null
@@ -215,10 +215,10 @@ export function creature(g,t,look){
  }
  for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.48-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)
- key.intensity=1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)
+ key.intensity=g.checking?3.75:1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)
  ambient.intensity=1.13
  rim.intensity=g.phase==='breach'?1.1:4.5
- key.color.set(g.ambush===1?0xff4b38:[3,6].includes(g.floor)?0xff7057:0xffdfc3)
+ key.color.set(g.checking?0xffecdb:g.ambush===1?0xff4b38:[3,6].includes(g.floor)?0xff7057:0xffdfc3)
  key.position.set(look*2,1.6+Math.sin(t)*.38,2.8)
  if(cpu)return software(scene,cam)
  renderer.render(scene,cam)

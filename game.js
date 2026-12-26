@@ -79,6 +79,10 @@ function event(m){
   if(g.stage===2)play('breath',.75,pan)
   if(g.stage===3)play('knock',.63,pan,1.6)
  }
+ if(m==='inspect'){until=0;play('breath',.82);tone(141,38,.55,.38)}
+ if(m==='banish'){play('rage',.45,0,1.37);say('Demon banished • +175 • Flash restored',1.2)}
+ if(m==='trust'){tone(520,816,.24,.15);say('Human • +50 • Keep calling',.8)}
+ if(m==='refused')play('knock',.61)
  if(m==='flash'){tone(1070,42,.126,.39,'triangle');tone(2600,5400,.48,.027)}
  if(m==='shove'){say('Stumbling • Keep holding CALL',.56);play('knock',.49,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
  if(m==='repel')play('steps',.58,0,1.38)
@@ -97,7 +101,7 @@ function event(m){
  if(m==='bang'||m==='sealed')tone(114,21,.55,.64,'triangle')
  if(m==='death'){tone(61,20,1.9,.8);play('caught',.88)}
 }
-const help='<strong>1 · HOLD CALL</strong> or W to bring your crew in. Fill the bar for each person. Calling draws the crawler closer.<br><br><strong>2 · TAP THE CRAWLER</strong> to flash it. Aim for the face. Each rescue restores a flash. The first point-blank hit per stop is free.<br><br><strong>3 · CLOSE</strong> or Space when everyone’s in. Leave early if you have to. If the doors jam, hit Close three times.'
+const help='<strong>AT THE WATERLINE</strong> A crooked neck and no reflection mean a demon. Choose REJECT. Scars alone mean nothing. Choose LET IN for a human. Rejecting a human ends the stop.<br><br><strong>1 · HOLD CALL</strong> or W to bring your crew in. Fill the bar for each person. Calling draws the crawler closer.<br><br><strong>2 · TAP THE CRAWLER</strong> to flash it. Aim for the face. Each rescue restores a flash. The first point-blank hit per stop is free.<br><br><strong>3 · CLOSE</strong> or Space when everyone’s in. Leave early if you have to. If the doors jam, hit Close three times.'
 function modal(label,title,copy,cta,action){
  $('label').textContent=label;$('heading').textContent=title;$('copy').innerHTML=copy
  $('next').textContent=cta;$('next').onclick=()=>{panel.close();action()}
@@ -136,9 +140,11 @@ function finish(){
  $('hud').hidden=$('pause').hidden=true
  let name=dead?'It got in.':g.saved===11?'Everyone out.':g.saved?'Ground floor.':'Empty lift.'
  let story=dead?(g.ride?'Flash its face when it pries the doors apart.':g.press>0?'The doors jammed. Press Close three more times.':'Tap the crawler before it reaches the lift. Release CALL to slow it down.'):g.saved===11?'Eleven people step out. The empty lift goes back up to nine.':(11-g.saved)+' still upstairs. The call light comes back on.'
- modal((daily?'DAILY':'SHIFT')+' / '+g.score+' PTS / BEST '+best,name,story+'<br><br>'+g.saved+' of 11 aboard · '+g.perfect+' close calls',daily?'RETRY TODAY':'RIDE AGAIN',()=>begin(daily))
+ if(g.cause==='impostor')story='You let a demon in. A twisted neck and no reflection give it away.'
+ if(g.cause==='timeout')story='The crawler caught up. Choose LET IN for a reflection or REJECT for empty water.'
+ modal((daily?'DAILY':'SHIFT')+' / '+g.score+' PTS / BEST '+best,name,story+'<br><br>'+g.saved+' of 11 aboard · '+g.perfect+' close calls · '+g.banished+' demons banished',daily?'RETRY TODAY':'RIDE AGAIN',()=>begin(daily))
 }
-function close(){if(ride&&!panel.open&&!ended)ride.close()}
+function close(){if(ride&&!panel.open&&!ended){if(ride.checking)ride.decide(false);else ride.close()}}
 $('close').onpointerdown=e=>{e.preventDefault();close()}
 $('close').onclick=e=>{if(!e.detail)close()}
 document.addEventListener('keydown',e=>{
@@ -148,6 +154,7 @@ document.addEventListener('keydown',e=>{
 })
 function calling(on){
  if(!ride||panel.open||ended)return
+ if(ride.checking){if(on)ride.decide(true);return}
  if(on&&!ride.calling&&ride.phase==='open'){tone(420,690,.11,.13);if(!ride.started){play('steps',.7,.72);ride.started=true}}
  ride.call(on)
 }
@@ -168,6 +175,7 @@ surface.onpointerdown=e=>{
 }
 surface.oncontextmenu=e=>e.preventDefault()
 function caption(g){
+ if(g.checking)return g.floor===8?'Twisted neck + no reflection? Reject.':'Does their face reflect in the water?'
  const missing=g.total-g.rescued
  switch(g.phase){
   case 'travel':return g.floor===10?'Guide 11 people down. Flash the crawler.':g.floor===7?'If the doors stick, hit CLOSE ×3':g.floor===6?'Faster attacks below floor 6':'Going down'
@@ -190,14 +198,18 @@ function caption(g){
  }
 }
 function hud(g){
+ const watch=!!g.checking
+ document.body.classList.toggle('watch',watch)
+ $('callLabel').textContent=watch?'LET IN':'HOLD TO CALL'
+ $('closeLabel').textContent=watch?'REJECT':'CLOSE'
  const anger=g.phase==='sealed'&&g.rescued>0
  document.body.classList.toggle('jammed',g.phase==='jam')
  $('close').style.setProperty('--hits',((3-(g.press||3))/3*100)+'%')
 
  if(g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
- const danger=!g.pending&&(g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2)
- music.volume+=( (anger?.023:danger?.065:g.calling?.43:.23)-music.volume)*.11
+ const danger=!watch&&!g.pending&&(g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2)
+ music.volume+=( (watch?.04:anger?.023:danger?.065:g.calling?.43:.23)-music.volume)*.11
  $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'+(g.chain>1?'  ×'+g.chain:'')
  const line=caption(g)
  if($('line').textContent!==line)$('line').textContent=line
@@ -210,6 +222,10 @@ function hud(g){
  document.body.classList.toggle('panic',danger)
  $('close').classList.toggle('lit',g.phase==='jam'||open&&g.rescued===g.total)
  $('close').disabled=!['open','jam'].includes(g.phase)
+ if(watch){
+  $('goal').textContent=isFinite(g.windowSeconds)?Math.ceil(g.windowSeconds-g.watch)+' SEC':'NO TIME LIMIT'
+  $('fill').style.width=100*(1-g.watch/g.windowSeconds)+'%'
+ }
  $('hud').hidden=g.phase==='death'
 }
 function loop(now){

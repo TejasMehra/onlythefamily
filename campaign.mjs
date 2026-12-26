@@ -15,7 +15,8 @@ await p.route('**/game.js',async r=>{
 await p.goto(server.resolvedUrls.local[0]);await p.tap('#daily')
 await p.waitForFunction(()=>window.readRide()?.phase==='open')
 for(let n=0;n<900;n++){
- const {phase,stage,rescued,total,pending,calling}=await p.evaluate(()=>window.readRide())
+ const {phase,stage,rescued,total,pending,calling,checking,watch,bait}=await p.evaluate(()=>{const g=window.readRide();return {...g,bait:g.bait}})
+ if(checking){if(watch>.3)await p.touchscreen.tap(bait?282:102,780);await p.waitForTimeout(35);continue}
  if(phase==='end')break
  if(phase==='death')throw Error(JSON.stringify(await p.evaluate(()=>window.readRide())))
  if(phase==='open'&&!calling&&rescued<total){await p.keyboard.up('w');await p.keyboard.down('w')}
