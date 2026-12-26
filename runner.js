@@ -47,6 +47,7 @@ function distress(mat,head,id){
 const cast=[5,-4,1,9,-2,3,-8,6,2,-6,7]
 const q=new T.Quaternion(),turn=new T.Euler()
 let bones
+let loadedActors=0
 export const scanReady=Promise.all(cast.map(async (number,index)=>{
  const url='./local/'+(number<0?'Female':'Male')+'_Adult_0'+Math.abs(number)
  const {scene:actor}=await new GLTFLoader().loadAsync(url+'.glb')
@@ -67,6 +68,8 @@ export const scanReady=Promise.all(cast.map(async (number,index)=>{
   rig.set(o.name.replace('Bip01_',''),{o,base:o.quaternion.clone(),basis,inverse:basis.clone().invert()})
  })
  cast[index]={actor,rig}
+ const start=document.getElementById('start')
+ if(start?.disabled)start.textContent='LOADING '+Math.round(100*++loadedActors/cast.length)+'%'
 }))
 const root=new T.Group()
 // Convert rotations around bind-space anatomical axes to each joint's local basis.

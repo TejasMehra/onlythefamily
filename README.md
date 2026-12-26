@@ -2,7 +2,7 @@
 
 Double-click **Play Last Ride.command** on this Mac. It serves the build only on loopback and opens your browser. Close its terminal when you finish. For development use `npm run dev`. Run `npm run build` after editing the source.
 
-The playable revision lives on the private branch `private/last-ride-v5`. The previous Pages build in docs is unchanged. After cloning this branch run `npm ci`, then `npm run build`. The 11 converted Rocketbox actors are included. The compiled dist directory and unused earlier character files stay local.
+[Play on GitHub Pages](https://tejasmehra.github.io/onlythefamily/). The site serves `docs/` on `main`. Run `npm ci` once after cloning. Run `npm run release` to test, build and refresh the Pages files before committing them. Only the 11 tracked Rocketbox actors are packaged from public/local.
 
 ## Play
 
