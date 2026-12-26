@@ -64,10 +64,41 @@ for(let s of [-1,1]){
  }
 }
 const skull=face(head)
+// Anchor the broken teeth to the same deforming lip vertices as the skin.
+const teeth=[]
+for(const lower of [false,true])for(let i=-5;i<=5;i++){
+ const u=.5+i*.011,v=(lower?.899:.625)+(lower?-1:1)*.035*(i/5)**2
+ const {position,uv}=skull.geometry.attributes
+ let index=0,best=Infinity
+ for(let j=0;j<uv.count;j++){
+  if(position.getZ(j)<0)continue
+  const error=(uv.getX(j)-u)**2+(1-uv.getY(j)-v)**2
+  if(error<best){best=error;index=j}
+ }
+ const size=.014+rand()*.019+(Math.abs(i)===4?.021:0)
+ const tooth=tissue(head,[[0,0,0],[0,(lower?1:-1)*size*.48,.002],[.004*(rand()-.5),(lower?1:-1)*size,-.003]],[.003,.0037,.0002],bone)
+ const base=new V().fromBufferAttribute(position,index)
+ const delta=new V().fromBufferAttribute(skull.geometry.morphAttributes.position[0],index).sub(base)
+ base.x=i*.0052;base.z+=.004
+ teeth.push({tooth,base,delta})
+}
+head.scale.set(.86,1.06,1.13)
+// Fold the shoulder blades up over the neck. The spine is exposed on retreat.
+for(const s of [-1,1]){
+ tissue(body,[[0,.02,-.57],[s*.16,.24,-.35],[s*.24,.36,-.16],[s*.32,.0,.075]],[.065,.129,.105,.068,.12],flesh)
+ for(let i=0;i<5;i++){
+  const x=.07+i*.04
+  tendon(body,[[s*x,.12,-.44],[s*x,.27,-.24],[s*(x+.07),.17,.02]],.012,raw)
+ }
+}
+for(let j=0;j<9;j++){
+ const z=-.08*j
+ tissue(body,[[0,.05,z],[0,.22-j*.019,z-.04],[.015,.29-j*.023,z-.13]],[.063,.034,.005],bone)
+}
 for(const side of [-1,1]){
  for(let i=0;i<19;i++){
-  let d=.11+rand()*.12
-  tendon(head,[[side*.071,.25,-.022],[side*d,.17,-.03],[side*(d+.045),-.02,.013],[side*(d+.056),-.29-rand()*.32,-.083]],.003+rand()*.005,black)
+  let d=.12+rand()*.068
+  tendon(head,[[side*.071,.25,-.022],[side*d,.17,-.03],[side*(d+.045),-.02,.013],[side*(d+.056),-.13-rand()*.36,-.083]],.003+rand()*.005,black)
  }
 }
 const axis=new V(0,1,0)
@@ -84,7 +115,7 @@ function limb(parent,r1,r2){
  }
 }
 const legs=[]
-for(const side of [-1,1])for(let i=0;i<3;i++){
+for(const side of [-1,1])for(const i of [0,2]){
  const a=limb(root,.083-i*.009,.049),b=limb(root,.053,.021)
  const elbow=shape(root,flesh,0,0,0,.065,.082,.063),hand=joint(root)
  const rear=i===2
@@ -98,13 +129,16 @@ for(const side of [-1,1])for(let i=0;i<3;i++){
   tissue(hand,[[tip*.92,.009,end-.032],[tip,-.012,end],[tip*1.07,-.044,end+.043]],[.009,.013,.008,.0006],bone)
  }
  legs.push((phase,sway,reach,clear)=>{
-  const angle=phase+PI*(i+(side>0?1:0)),lift=Math.max(0,Math.sin(angle))
+  const angle=phase+PI*(i/2+(side>0?1:0)),lift=Math.max(0,Math.sin(angle))
   const origin=new V(side*(.28-.046*i),sway-.1*i,.07-.26*i)
-  const claw=new V(side*(.47+.24*Math.sin(i*1.5)),.045+lift*.21,.63-.68*i+.278*Math.cos(angle))
+  const claw=new V(side*(.47+.24*Math.sin(i*1.5)),.045+lift*.21,.59-.53*i-.29*Math.cos(angle))
   if(!i){claw.y+=reach*(1.04+.09*side);claw.z+=.19*reach;claw.x*=1-reach*.48}
   const tuck=side===clear.side?clear.amount:0
   claw.x*=1-.72*tuck
   claw.z-=tuck*.31
+  if(!i&&side===clear.side&&clear.shove){
+   claw.lerp(new V(clear.x-side*.31,1.19,clear.z-.14),clear.shove)
+  }
   // Two-link IK with an outward bend pole.
   const d=claw.clone().sub(origin),len=d.length();d.normalize()
   const pole=new V(side*(1-tuck*.64),1.1-tuck*.9,-.18-tuck*.9);pole.addScaledVector(d,-d.dot(pole)).normalize()
@@ -130,24 +164,35 @@ export function creature(g,t,look){
   renderer.domElement.addEventListener('webglcontextlost',()=>{cpu=true})
   }catch{cpu=true}
  }
- const atDoor=['jam','breach','title'].includes(g.phase),death=g.phase==='death'
+ const atDoor=['jam','breach','title'].includes(g.phase)&&!g.pending,death=g.phase==='death'
  const distance=death?Math.max(1.32,3.42-g.t*5.6):atDoor?1.27:g.depth
  root.visible=g.visible||atDoor||death
  const occupied=runners(g,t)
  if(!root.visible&&!occupied)return null
+ const block=occupied?g.blocking:null
  const x=atDoor||death||!g.visible?.5:g.target.x
- const phase=atDoor?t*.9:(6.4-distance)*6.4
- const sway=1.121-.2*T.MathUtils.smoothstep(distance,2.5,5.2)+Math.sin(phase*2)*.036+.013*Math.sin(t*3.4)
+ const turn=g.pending?T.MathUtils.smoothstep(g.retreat,.07,.46):0
+ const direction=g.pending?(g.startX>0?-1:1):1
+ const phase=atDoor?t*2:(6.4-distance)*5.4+(g.pending?(distance-g.startDepth)*10.8:0)
+ const crouch=T.MathUtils.smoothstep(distance,1.7,4.9)
+ const sway=1.11-.31*crouch+Math.sin(phase*2)*(.025+.046*crouch)+.016*Math.sin(t*3.4)
  root.position.set((x-.5)*.96*(distance-.4),0,-distance)
- root.rotation.y=(.5-x)*.52
+ root.rotation.y=(.5-x)*.54+direction*turn*PI+Math.sin(phase)*.19*crouch
  body.position.y=sway;body.scale.y=1+.048*Math.sin(t*4)
- body.rotation.z=Math.sin(phase)*.135
- head.rotation.set(.02+Math.sin(t*2)*.06-g.flash*1.8,
-  (.5-x)*.8+look*.13+Math.sin(t*2.3)*.112,
-  .14*Math.sin(t*1.12)+.13*Math.sin(t*.51)+(g.stage===3?-.51:.16))
- skull.morphTargetInfluences[0]=death?1.48:.35+.19*Math.sin(t*5)+.124*g.stage
- const riderZ=occupied?(g.times[g.rescued]-g.elapsed)*2.6+.04:99
- const clear={side:(g.person+g.rescued)%2?1:-1,amount:Math.max(0,Math.min(1,2.1-Math.abs(distance-riderZ)))}
+ body.rotation.set(.22*crouch-.52*g.flash,Math.cos(phase)*.19*crouch,Math.sin(phase)*.135)
+ const recoil=g.pending?Math.sin(Math.PI*g.retreat):0
+ head.rotation.set(.07-.32*crouch+Math.sin(t*2)*.06-g.flash*2,
+  (.5-x)*.8+look*.13-Math.cos(phase)*.16*crouch-direction*.72*recoil,
+  .14*Math.sin(t*1.12)+.13*Math.sin(t*.51)+(g.stage===3?-.41:.16)+.45*recoil)
+ skull.morphTargetInfluences[0]=death?1.48:.23+.21*Math.sin(t*5)+.21*g.stage+.47*recoil
+ for(const {tooth,base,delta} of teeth)tooth.position.copy(base).addScaledVector(delta,skull.morphTargetInfluences[0])
+ const clear={side:block?.side||0,amount:block?.proximity||0,shove:0}
+ if(block&&g.hitIndex===g.rescued&&!g.pending){
+  const age=g.t-g.hitTime
+  clear.shove=T.MathUtils.smoothstep(age,0,.11)*(1-T.MathUtils.smoothstep(age,.12,.32))
+  clear.z=block.dz
+  clear.x=block.runnerX-root.position.x
+ }
  for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.1-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)
  key.intensity=1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)

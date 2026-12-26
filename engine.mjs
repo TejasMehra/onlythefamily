@@ -1,3 +1,5 @@
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 // Logic uses seconds and normalized coordinates inside the lift opening.
 export function randomFrom(seed){
  let n=seed>>>0
@@ -13,7 +15,7 @@ export class Ride{
  }
  change(phase){this.phase=phase;this.t=0;this.emit(phase)}
  arrive(){
-  this.calling=false;this.floor--;this.started=false;this.banked=false;this.quick=0;this.gap=0;this.visible=false;this.pending=0;this.stage=0
+  this.calling=false;this.floor--;this.hitIndex=-1;this.started=false;this.banked=false;this.quick=0;this.gap=0;this.visible=false;this.pending=0;this.stage=0
   this.delay=this.floor===9?.42:.18+this.rand()*.58
   this.garage=[7,4,2].includes(this.floor)
   this.total=[7,5,3].includes(this.floor)?2:1
@@ -23,17 +25,39 @@ export class Ride{
   this.person=Math.floor(this.rand()*4)
   this.change('opening')
  }
+ get retreat(){
+  return this.pending?1-this.pending/this.duration:0
+ }
  get depth(){
+  if(this.pending){
+   const u=this.retreat
+   return this.startDepth+(8.4-this.startDepth)*u*u*(3-2*u)
+  }
   if(this.ride)return 1.15
-  const d=[6.4,4.1,2.65,1.74,1.08]
-  const a=this.stage
-  const u=Math.min(1,Math.max(0,1-this.delay/this.period))||0
-  return d[a]+(d[a+1]-d[a])*u+(this.pending>0?(.24-this.pending)*9:0)
+  const d=[6.4,4.1,2.65,1.74,1.08],a=this.stage
+  const u=clamp(1-this.delay/this.period)||0
+  return d[a]+(d[a+1]-d[a])*(u-.065*Math.sin(u*Math.PI*2))
+ }
+ // Shared metre-space blocking for aiming, contacts and both skeletons.
+ get blocking(){
+  const side=(this.person+this.rescued)%2?1:-1
+  const z=.06+2.6*(this.times[this.rescued]-this.elapsed)
+  const active=this.phase==='open'&&this.rescued<this.total
+  const dz=this.depth-z
+  const proximity=active&&this.visible?smooth((2.15-Math.abs(dz))/1.18):0
+  const age=this.t-this.hitTime
+  const force=active&&this.hitIndex===this.rescued?smooth(age/.17)*smooth((1.12-age)/.66):0
+  const path=side*(.41+.054*Math.sin(z*1.4)+.37*force+.1*proximity)
+  const free=Math.sin((6.4-this.depth)*1.45)*(this.lane||0)*Math.min(1,Math.max(0,this.depth-1.3))*.96*(this.depth-.4)
+  const x=this.pending?this.startX*(1-this.retreat):free
+  // Keep the face inside the doorway while resolving lateral overlap.
+  const limit=.105*Math.max(0,this.depth-.85)
+  const monsterX=side*Math.max(-limit,Math.min(x*side,Math.abs(path)-.96*proximity))
+  const runnerX=side*Math.max(Math.abs(path),side*monsterX+.96*proximity)
+  return {side,z,dz,runnerX,monsterX,force,proximity}
  }
  get target(){
-  const passing=this.phase==='open'&&this.rescued<this.total?Math.max(0,1-Math.abs(this.times[this.rescued]-this.elapsed-1.1)/1.1):0
-  const offset=((this.person+this.rescued)%2?-1:1)*.13*passing
-  const x=this.ride?.5:.5+(offset+Math.sin((6.4-this.depth)*1.45)*this.lane*(1-passing))*Math.min(1,Math.max(0,this.depth-1.3))
+  const x=this.ride?.5:.5+this.blocking.monsterX/(.96*(this.depth-.4))
   return {x,y:.51,h:1.45/this.depth}
  }
  get progress(){
@@ -52,12 +76,15 @@ export class Ride{
   this.emit('step')
  }
  fire(x,y){
-  if(!['open','breach'].includes(this.phase)||this.cool>0||this.film<=0)return false
+  if(!['open','breach'].includes(this.phase)||this.pending||this.cool>0||this.film<=0)return false
   this.film--;this.cool=.48;this.shots++;this.flash=.32;this.emit('flash')
   let a=this.target
   const hit=this.visible && Math.abs(a.x-x)<.097+a.h*.18 && Math.abs(y-a.y)<.115+a.h*.47
   if(hit){
-   this.pending=.24
+   this.startDepth=this.depth
+   this.startX=this.blocking.monsterX
+   this.duration=.55+(8.4-this.depth)*.074
+   this.pending=this.duration;this.cool=this.duration
    if(this.ride||this.rescued<this.total&&this.elapsed>this.lastHit){this.score+=25*(this.stage+1);this.lastHit=this.elapsed}
    this.reward=this.stage===3&&this.bonusAvailable&&!this.ride&&this.rescued<this.total
    if(this.reward){this.perfect++;this.film++;this.bonusAvailable=false}
@@ -77,7 +104,7 @@ export class Ride{
    this.score+=75*this.chain
    if(this.chain%3===0)this.film=Math.min(4,this.film+1)
   }else this.chain=0
-  this.calling=false;this.pending=0
+  this.calling=false
   this.change('closing')
  }
  tick(dt){
@@ -103,10 +130,16 @@ export class Ride{
       this.score+=200+this.streak*30;this.emit('board')
      }
     }
+    if(this.visible&&!this.pending&&!this.ride&&this.rescued<this.total&&this.hitIndex!==this.rescued){
+     const {dz,z}=this.blocking
+     if(Math.abs(dz)<.78&&z>1.25){
+      this.hitIndex=this.rescued;this.hitTime=this.t;this.emit('shove')
+     }
+    }
     if(this.pending>0){
      this.pending=Math.max(0,this.pending-dt)
      if(this.pending<=0){
-      this.visible=false;this.delay=.56+this.rand()*.46;this.stage=0
+      this.visible=false;this.delay=.16+this.rand()*.24;this.stage=0
       if(this.ride){this.gap=0;this.change('travel');break}
      }
     }else if((this.delay-=dt*(this.calling?1.25:1)*(this.floor<6&&this.stage===1?1.55:1))<=0){
@@ -116,13 +149,17 @@ export class Ride{
     }
     break
    case 'closing':
+    if(this.pending){
+     this.pending=Math.max(0,this.pending-dt)
+     if(!this.pending)this.visible=false
+    }
     this.gap=Math.max(0,this.gap-dt*1.68)
-    if(!this.jammed&&this.gap<.31&&this.floor!==9&&((this.visible&&this.stage===3)||this.floor===6||this.floor===3)){
-     this.press=3;this.gap=.3;this.change('jam');break
+    if(!this.jammed&&this.gap<.31&&this.floor!==9&&((this.visible&&!this.pending&&this.stage===3)||this.floor===6||this.floor===3)){
+     this.pending=0;this.press=3;this.gap=.3;this.change('jam');break
     }
     if(!this.gap){
      this.visible=false
-     this.missed+=this.total-this.rescued
+     this.pending=0;this.missed+=this.total-this.rescued
      this.streak=this.total===this.rescued?this.streak+1:0
      this.change('sealed')
     }

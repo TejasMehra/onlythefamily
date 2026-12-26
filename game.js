@@ -41,7 +41,7 @@ function unlock(){
  base.play().catch(()=>{});useMusic()
  if(!ac&&window.AudioContext){
   ac=new AudioContext();bus=ac.createGain();bus.gain.value=muted?0:.79;bus.connect(ac.destination)
-  for(let n of ['door','knock','breath','steps','caught','slam'])
+  for(let n of ['door','knock','breath','steps','caught','slam','rage'])
    fetch('./'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>clips[n]=b).catch(()=>{})
  }
  ac?.resume()
@@ -76,6 +76,11 @@ function event(m){
   if(g.stage===3)play('knock',.63,pan,1.6)
  }
  if(m==='flash'){tone(1070,42,.126,.39,'triangle');tone(2600,5400,.48,.027)}
+ if(m==='shove'){play('knock',.49,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
+ if(m==='repel')play('steps',.58,0,1.38)
+ if(m==='sealed'&&g.rescued){
+  play('rage',g.rescued===g.total?.85:.53,0,.84+.055*(g.floor%5))
+ }
  if(m==='repel')say(g.reward?'Perfect flash +100 • charge saved':'Hit! Hold CALL to keep moving',.7)
  if(m==='miss')say('Missed.',.45)
  if(m==='board'){
@@ -165,6 +170,7 @@ function caption(g){
   case 'opening':return 'HOLD CALL • '+g.total+' waiting'
   case 'open':
    if(!missing)return 'Crew inside • Press CLOSE now'
+   if(g.pending)return until>t?feedback:'It’s retreating • Hold CALL'
    if(!g.film&&g.visible)return 'No flashes • CLOSE to escape'
    if(g.visible&&g.stage>=2&&!g.pending)return 'TAP ITS FACE • Flash it now!'
    if(until>t)return feedback
@@ -174,33 +180,19 @@ function caption(g){
   case 'closing':return g.banked?'Quick close ×'+g.chain+'  +'+g.chain*75:'Closing doors'
   case 'sealed':return g.banked&&g.chain%3===0?'Triple chain • Flash restored':missing?missing+' left on floor '+g.floor:g.rescued+' rescued  /  '+g.streak+' floor streak'
   case 'jam':return 'Jammed! Hit CLOSE × '+g.press
-  case 'breach':return 'TAP ITS FACE • Flash it!'
+  case 'breach':return g.pending?'It’s retreating':'TAP ITS FACE • Flash it!'
   default:return ''
  }
 }
-// A false breach is confined to travel, when there is no player input deadline.
-function intrusion(g){
- if(g.phase!=='travel'||g.floor===10)return
- const first=9-(g.seed%2),second=5-((g.seed>>>3)%3)
- if(g.floor!==first&&g.floor!==second)return
- const age=g.t-(.39+((g.seed>>>g.floor)%26)*.01)
- if(age<-.15||age>.55)return
- g.intrusion=age
- if(age>=0&&g.lastStrike!==g.floor){
-  g.lastStrike=g.floor
-  play('slam',.76,g.floor===first?-.53:.48,g.floor===first?1.12:.84)
- }
-}
 function hud(g){
- g.intrusion=null
- intrusion(g)
+ const anger=g.phase==='sealed'&&g.rescued>0
  document.body.classList.toggle('jammed',g.phase==='jam')
  $('close').style.setProperty('--hits',((3-(g.press||3))/3*100)+'%')
 
  if(g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
- const danger=g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2
- music.volume+=( (g.intrusion!=null?.002:danger?.065:g.calling?.43:.23)-music.volume)*.11
+ const danger=!g.pending&&(g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2)
+ music.volume+=( (anger?.023:danger?.065:g.calling?.43:.23)-music.volume)*.11
  $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'+(g.chain>1?'  ×'+g.chain:'')
  const line=caption(g)
  if($('line').textContent!==line)$('line').textContent=line
@@ -213,7 +205,7 @@ function hud(g){
  document.body.classList.toggle('panic',danger)
  $('close').classList.toggle('lit',g.phase==='jam'||open&&g.rescued===g.total)
  $('close').disabled=!['open','jam'].includes(g.phase)
- $('hud').hidden=g.phase==='death'||g.intrusion!=null
+ $('hud').hidden=g.phase==='death'
 }
 function loop(now){
  requestAnimationFrame(loop)

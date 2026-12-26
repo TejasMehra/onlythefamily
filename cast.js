@@ -24,7 +24,7 @@ export function face(parent){
   const e=.28,n=.451
   const dx=Math.abs(sx)
   let relief=
-    -.135*gauss(dx-.176,v-e,.119,.085)
+    -.225*gauss(dx-.176,v-e,.119,.085)
     +.073*gauss(dx-.2,v-e+.11,.17,.064)
     +.14*gauss(dx,v-n+.118,.049,.176)
     +.215*gauss(dx,v-n,.066,.061)
@@ -41,7 +41,7 @@ export function face(parent){
   const xx=x*w*(1+Math.min(0,y)*.15),yy=y*h,zz=d*(z+front*(relief+.14*u*u))
   pos.setXYZ(i,xx,yy,zz)
   const open=clamp((v-.59)*3.6)*front*gauss(dx,v-.89,.285,.39)
-  jaw.push(xx,yy-open*h*.18,zz-open*d*.09)
+  jaw.push(xx+open*.028,yy-open*h*.28,zz-open*d*.11)
   const shade=clamp(z*3,.02)*clamp((v+.19)*6,.24)
   colors.push(shade,shade,shade)
  }

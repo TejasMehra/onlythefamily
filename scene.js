@@ -93,7 +93,7 @@ function hallway(t,g,mouse){
 export function draw(t,game,mouse){
  if(!game)return
  const g=game
- const travel=g.phase==='travel',danger=g.phase==='jam',quake=danger?4:travel?1.4:.12
+ const travel=g.phase==='travel',danger=g.phase==='jam',quake=g.phase==='sealed'&&g.rescued?12*Math.exp(-g.t*5):danger?4:travel?1.4:.12
  bx+=((mouse.x/W-.5)*15-bx)*.045;by+=((mouse.y/H-.5)*9-by)*.045
  const x=W/2-unit*836+bx+Math.sin(t*1.24)*2+quake*Math.sin(t*55)
  const y=H/2-unit*470+by+Math.cos(t*1.85)*2+quake*Math.cos(t*63)-(W/H<.82?H*.062:0)
@@ -122,23 +122,8 @@ export function draw(t,game,mouse){
  if(g.phase==='death'){
   fill(0,0,W,H,'black')
   if(g.t>.22&&g.t<1.36){
-   let s=Math.max(W,H)*(1+Math.min(.16,(g.t-.22)*1.3))
-   c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.46+Math.sin(t*70)*10,s,s)
-  }
- }
- if(g.intrusion!=null){
-  const age=g.intrusion
-  fill(0,0,W,H,'#030201eb')
-  if(age>=0&&age<.43){
-   const side=g.floor>5?-1:1,u=Math.min(1,age/.19)
-   const attacker=creature({...g,phase:'death',t:.22+u*.21,ambush:side},t,0)
-   const size=Math.max(W,H)*(.79+.47*u)
-   c.save()
-   c.translate(W*(.5+side*.26*(1-u))+Math.sin(age*131)*9,H*.51)
-   c.rotate(side<0?-.48+u*.28:Math.PI-.27*u)
-   c.globalAlpha=Math.min(1,(.43-age)*12)
-   c.drawImage(attacker,-size*.5,-size*.485,size,size)
-   c.restore()
+   let s=Math.min(Math.max(W,H),H*1.45)*(.94+Math.min(.24,(g.t-.22)*.82))
+   c.drawImage(creature(g,t,0),W/2-s*.5+Math.sin(t*98)*10,H/2-s*.54+Math.sin(t*70)*10,s,s)
   }
  }
  c.save();c.translate(Math.random()*-255,Math.random()*-255);fill(0,0,W+256,H+256,noise);c.restore()

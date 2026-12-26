@@ -36,3 +36,26 @@ hold.call(true);hold.tick(.25);hold.call(false);hold.tick(.25)
 assert.equal(hold.elapsed,.25)
 hold.chain=2;hold.rescued=hold.total;hold.quick=1;hold.film=1
 hold.close();assert.equal(hold.chain,3);assert.equal(hold.film,2)
+
+const events=[]
+const contact=new Ride(3,e=>events.push(e))
+contact.arrive();contact.tick(1.1);contact.appear()
+contact.stage=1;contact.period=contact.delay=1
+contact.elapsed=contact.first-1.5
+for(let i=0;i<15;i++){
+ contact.tick(.02)
+ const {monsterX,runnerX}=contact.blocking
+ assert.ok(Math.abs(monsterX-runnerX)>=.95)
+}
+assert.equal(events.filter(e=>e==='shove').length,1)
+assert.ok(contact.fire(contact.target.x,contact.target.y))
+const film=contact.film
+for(let i=0;i<30;i++){
+ const z=contact.depth
+ contact.tick(.02)
+ assert.ok(contact.depth>z)
+ assert.equal(contact.fire(.5,.5),false)
+ assert.equal(contact.film,film)
+}
+contact.close();contact.tick(.04)
+assert.ok(contact.depth>contact.startDepth)
