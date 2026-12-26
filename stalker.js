@@ -91,25 +91,6 @@ for(let i=0;i<12;i++){
  tissue(body,[[0,y,-.32],[0,y+.036,-.51],[.024,y+.1,-.64-rand()*.09]],[.098,.068,.006],i%2?raw:bone)
 }
 const skull=face(head)
-// Anchor the broken teeth to the same deforming lip vertices as the skin.
-const enamel=new T.MeshStandardMaterial({color:0x786050,roughness:.38})
-const teeth=[]
-for(const lower of [false,true])for(let i=-5;i<=5;i++){
- const u=.5+i*.011,v=(lower?.93:.591)+(lower?-1:1)*.035*(i/5)**2
- const {position,uv}=skull.geometry.attributes
- let index=0,best=Infinity
- for(let j=0;j<uv.count;j++){
-  if(position.getZ(j)<0)continue
-  const error=(uv.getX(j)-u)**2+(1-uv.getY(j)-v)**2
-  if(error<best){best=error;index=j}
- }
- const size=.009+rand()*.014+(Math.abs(i)===4?.013:0)
- const tooth=tissue(head,[[0,0,0],[0,(lower?1:-1)*size*.48,.002],[.004*(rand()-.5),(lower?1:-1)*size,-.003]],[.002,.0027,.0002],enamel)
- const base=new V().fromBufferAttribute(position,index)
- const delta=new V().fromBufferAttribute(skull.geometry.morphAttributes.position[0],index).sub(base)
- base.x=i*.0052;base.z+=.001
- teeth.push({tooth,base,delta})
-}
 head.scale.set(1.01,1.11,1.09)
 for(const side of [-1,1]){
  for(let i=0;i<19;i++){
@@ -185,7 +166,7 @@ export function creature(g,t,look){
   }catch{cpu=true}
  }
  const atDoor=['jam','breach','title'].includes(g.phase)&&!g.pending,death=g.phase==='death'
- const distance=death?Math.max(1.32,3.42-g.t*5.6):atDoor?1.27:g.depth
+ const distance=death?1.65-.28*T.MathUtils.smoothstep(g.t,.43,.61):atDoor?1.27:g.depth
  root.visible=!g.checking&&(g.visible||atDoor||death)
  const occupied=runners(g,t)
  if(!root.visible&&!occupied)return null
@@ -200,12 +181,17 @@ export function creature(g,t,look){
  root.rotation.y=(.5-x)*.54+direction*turn*PI+Math.sin(phase)*.19*crouch
  body.position.set(.073*Math.cos(phase)*crouch,sway,0);body.scale.y=1+.048*Math.sin(t*4)
  body.rotation.set(.18*crouch-.52*g.flash,Math.cos(phase)*.19*crouch,Math.sin(phase)*.091)
+ // The neck locks on, then breaks to one side before the bite.
+ const bite=death?T.MathUtils.smoothstep(g.t,.43,.61):0
+ const fixate=atDoor||death?1:1-T.MathUtils.smoothstep(distance,1.3,2.7)
  const recoil=g.pending?Math.sin(Math.PI*g.retreat):0
  head.rotation.set(.07-.32*crouch+Math.sin(t*2)*.06-g.flash*2,
   (.5-x)*.8+look*.13-Math.cos(phase)*.16*crouch-direction*.72*recoil,
   .14*Math.sin(t*1.12)+.13*Math.sin(t*.51)+(g.stage===3?-.41:.16)+.45*recoil)
- skull.morphTargetInfluences[0]=death?1.48:.23+.21*Math.sin(t*5)+.21*g.stage+.47*recoil
- for(const {tooth,base,delta} of teeth)tooth.position.copy(base).addScaledVector(delta,skull.morphTargetInfluences[0])
+ head.rotation.z=T.MathUtils.lerp(head.rotation.z,.06-.34*bite,fixate)
+ head.rotation.y*=1-.84*fixate
+ head.position.z=.20+.052*fixate+.036*bite
+ skull.morphTargetInfluences[0]=death?.06+bite*1.46:.12+.11*Math.sin(t*5)+.49*fixate+.41*recoil
  const clear={side:block?.side||0,amount:block?.proximity||0,shove:0}
  if(block&&g.hitIndex===g.rescued&&!g.pending){
   const age=g.t-g.hitTime
@@ -215,7 +201,7 @@ export function creature(g,t,look){
  }
  for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.48-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)
- key.intensity=g.checking?3.75:1.67+g.flash*24+(death?1.35:0)+.11*Math.sin(t*15)
+ key.intensity=g.checking?3.75:1.67+g.flash*24+(death?.48:0)+.11*Math.sin(t*15)
  ambient.intensity=1.13
  rim.intensity=g.phase==='breach'?1.1:4.5
  key.color.set(g.checking?0xffecdb:g.ambush===1?0xff4b38:[3,6].includes(g.floor)?0xff7057:0xffdfc3)
