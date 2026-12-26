@@ -107,3 +107,17 @@ function shove(step,closing){
 }
 assert.ok(shove(1/60,2.2)>shove(1/60,.2))
 assert.ok(Math.abs(shove(1/30,1)-shove(1/120,1))<.002)
+
+function struggle(rate){
+ const v=new Ride(8)
+ v.floor=7;v.arrive();v.tick(1.1);v.close();v.tick(.48)
+ v.close()
+ for(let n=0;n<rate/10;n++)v.tick(1/rate)
+ const compressed=v.gap
+ assert.ok(compressed<.3&&compressed>=.125)
+ for(let n=0;n<rate/2;n++)v.tick(1/rate)
+ assert.ok(v.gap>compressed)
+ v.close();v.close();assert.equal(v.phase,'closing')
+ return compressed
+}
+assert.ok(Math.abs(struggle(30)-struggle(120))<.002)

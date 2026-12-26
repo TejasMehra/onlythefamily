@@ -138,7 +138,13 @@ for(const side of [-1,1])for(const i of [0,2]){
     new V(side*(.746-.21*tuck),.28+.22*Math.cos(angle)+.2*tuck,.27-.42*Math.sin(angle)-.28*tuck)
   if(!rear){
    claw.lerp(new V(side*.34,1.08+side*.19,.79),reach*(1-.84*tuck))
-   if(side===clear.side&&clear.shove)claw.lerp(new V(clear.x-side*.3,1.21,clear.z-.12),clear.shove)
+   if(clear.grip){
+    // Convert projected door edge to the wrist plane, keeping fingertips
+    // inside the steel lip as the motor fights back.
+    const z=.48-.105*clear.kick
+    claw.set(side*(.48*(1.27-z)*clear.grip+.036),1.04+side*.065,z)
+   }
+   if(side===clear.side&&clear.shove)claw.lerp(clear.contact,clear.shove)
   }
   const d=claw.clone().sub(origin),len=d.length();d.normalize()
   const pole=rear?new V(side*.29,.1,1):new V(side*(.62-.65*tuck),.13,-1)
@@ -146,7 +152,8 @@ for(const side of [-1,1])for(const i of [0,2]){
   const upper=rear?.61:.82,lower=rear?.59:.86,mid=(upper*upper-lower*lower+len*len)/(2*len)
   const jointPos=origin.clone().addScaledVector(d,mid).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-mid*mid)))
   a(origin,jointPos);b(jointPos,claw);elbow.position.copy(jointPos);hand.position.copy(claw)
-  hand.rotation.set(rear?.42*lift:.09+.31*(1-reach)*lift-.84*reach,side*(rear?.145:.21),rear?0:side*.21)
+  if(clear.grip&&!rear)hand.rotation.set(-.29,-side*.21,-side*1.35)
+  else hand.rotation.set(rear?.42*lift:.09+.31*(1-reach)*lift-.84*reach,side*(rear?.145:.21),rear?0:side*.21)
  })
 }
 function light(color,x,y,z,strength){
@@ -192,12 +199,20 @@ export function creature(g,t,look){
  head.rotation.y*=1-.84*fixate
  head.position.z=.20+.052*fixate+.036*bite
  skull.morphTargetInfluences[0]=death?.06+bite*1.46:.12+.11*Math.sin(t*5)+.49*fixate+.41*recoil
- const clear={side:block?.side||0,amount:block?.proximity||0,shove:0}
+ const grip=g.phase==='jam'||g.phase==='breach'&&!g.pending
+ const kick=g.phase==='jam'?g.kick:0
+ if(grip){
+  head.position.z-=kick*.125
+  head.rotation.x-=kick*.26
+  body.rotation.x-=kick*.15
+ }
+ const clear={grip:grip?g.gap:0,kick,side:block?.side||0,amount:block?.proximity||0,shove:0}
  if(block&&g.hitIndex===g.rescued&&!g.pending){
   const age=g.t-g.hitTime
   clear.shove=T.MathUtils.smoothstep(age,0,.11)*(1-T.MathUtils.smoothstep(age,.12,.32))
-  clear.z=block.dz
-  clear.x=block.runnerX-root.position.x
+  clear.contact=new V(block.runnerX-root.position.x-block.side*.26,1.23-.18*block.force,block.dz-.12)
+  clear.contact.applyQuaternion(root.quaternion.clone().invert())
+  body.rotation.z+=block.side*.105*clear.shove
  }
  for(const animate of legs)animate(phase,sway,atDoor?1:Math.min(1,Math.max(0,2.48-distance)),clear)
  rim.color.set(g.garage?0x91c7ff:0xc3dbc1)

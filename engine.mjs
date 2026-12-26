@@ -172,6 +172,8 @@ export class Ride{
  close(){
   if(this.checking)return
   if(this.phase==='jam'){
+   this.doorVelocity=Math.max(-1.72,this.doorVelocity-1.32)
+   this.kick=1
    if(--this.press===0){this.jammed=true;this.change('closing')}
    else this.emit('bang')
    return
@@ -242,7 +244,7 @@ export class Ride{
     }
     this.gap=Math.max(0,this.gap-dt*1.68)
     if(!this.jammed&&this.gap<.31&&this.floor!==9&&((this.visible&&!this.pending&&this.stage===3)||this.floor===6||this.floor===3)){
-     this.pending=0;this.press=3;this.gap=.3;this.change('jam');break
+     this.pending=0;this.doorVelocity=.38;this.kick=0;this.press=3;this.gap=.3;this.change('jam');break
     }
     if(!this.gap){
      this.visible=false
@@ -252,7 +254,14 @@ export class Ride{
     }
     break
    case 'jam':
-    this.gap=.3+this.t*.07
+    // Integrate the motor and the creature's pull in small steps.
+    for(let left=dt;left>0;left-=1/120){
+     const h=Math.min(left,1/120)
+     const opening=.32+.066*this.t+.026*Math.sin(8*this.t)-.036*(3-this.press)
+     this.doorVelocity+=h*(112*(opening-this.gap)-12*this.doorVelocity)
+     this.gap=Math.max(.125,this.gap+h*this.doorVelocity)
+     this.kick*=Math.exp(-9*h)
+    }
     if(this.t>2.6)this.change('death')
     break
    case 'sealed':

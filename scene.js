@@ -139,7 +139,7 @@ function hallway(t,g,mouse){
 export function draw(t,game,mouse){
  if(!game)return
  const g=game
- const travel=g.phase==='travel',danger=g.phase==='jam',quake=g.checking?0:g.phase==='open'&&g.visible?.12+3*g.impact:g.phase==='sealed'&&g.rescued?12*Math.exp(-g.t*5):danger?4:travel?1.4:.12
+ const travel=g.phase==='travel',danger=g.phase==='jam',quake=g.checking?0:g.phase==='open'&&g.visible?.12+3*g.impact:g.phase==='sealed'&&g.rescued?12*Math.exp(-g.t*5):danger?1.2+7*g.kick:travel?1.4:.12
  bx+=((mouse.x/W-.5)*15-bx)*.045;by+=((mouse.y/H-.5)*9-by)*.045
  const x=W/2-unit*836+bx+Math.sin(t*1.24)*2+quake*Math.sin(t*55)
  const y=H/2-unit*470+by+Math.cos(t*1.85)*2+quake*Math.cos(t*63)-(W/H<.82?H*.062:0)
