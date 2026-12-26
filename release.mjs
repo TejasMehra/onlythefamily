@@ -11,4 +11,4 @@ await cp('dist','docs',{
 })
 await writeFile('docs/.nojekyll', '')
 await rm('OTF-web.zip', { force: true })
-execFileSync('zip', ['-qr', '../OTF-web.zip', '.'], { cwd: 'dist' })
+execFileSync('zip', ['-qr', '../OTF-web.zip', '.'], { cwd: 'docs' })
