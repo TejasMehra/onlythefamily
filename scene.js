@@ -150,8 +150,8 @@ export function draw(t,game,mouse){
  // A bootleg track list pinned to the wood panel.
  c.save();c.translate(208,286);c.rotate(.18);c.transform(1,.17,0,1,0,0)
  c.textAlign='center';c.fillStyle='#160d08cb'
- c.font='27px "Pirata One"';c.fillText('King Von',0,-15)
- c.font='bold 12px monospace';c.fillText('CRAZY STORY',0,12);c.fillText('TWIN NEM',0,31);c.fillText('OTF   /   2019',0,60)
+ c.font='27px "Pirata One"';c.fillText('Vespers',0,-15)
+ c.font='bold 12px monospace';c.fillText('SIDE B',0,12);c.fillText('03 : 16',0,31);c.fillText('OTF   /   2019',0,60)
  c.restore()
  c.save();c.translate(499,175);hallway(t,g,mouse);c.restore()
  fill(758,96,157,35,'#0d0806')

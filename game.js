@@ -1,7 +1,5 @@
-import '@fontsource/anton/latin-400.css'
 import '@fontsource/unifrakturcook/latin-700.css'
 import '@fontsource/pirata-one/latin-400.css'
-import '@fontsource/permanent-marker/latin-400.css'
 import '@fontsource/barlow-condensed/latin-500.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -14,29 +12,10 @@ const mouse={x:innerWidth/2,y:innerHeight*.48}
 let ac,bus,muted=false
 const clips={}
 const base=new Audio('./shaft.mp3');base.loop=true;base.volume=.42
-const chapters=['','','King Von / The Code','King Von / War Wit Us','Lil Durk / The Voice','King Von / Twin Nem','King Von / Why He Told','King Von / Crazy Story','Lil Durk / No Auto Durk','King Von / Welcome to O’Block']
-const music=new Audio('./undertow.mp3')
-let personal='',preview=false
+const chapters=['','','Last Rites','Ashes in the Shaft','The Wake','Twin Graves','Confession','No Flowers','Night Service','All Souls']
+const music=new Audio('./vespers.mp3')
 music.loop=true;music.volume=.4
-function useMusic(){
- music.play().catch(()=>{})
-}
-$('preview').onclick=()=>{
- if(!personal&&music.src.endsWith('after.mp3'))music.src='./undertow.mp3'
- preview=!preview
- if(preview){music.volume=.55;useMusic()}else music.pause()
- $('preview').textContent=preview?'Ⅱ':'▶'
-}
-$('choose').onclick=()=>$('file').click()
-$('file').onchange=()=>{
- const file=$('file').files[0]
- if(!file)return
- if(personal)URL.revokeObjectURL(personal)
- music.src=personal=URL.createObjectURL(file)
- $('track').textContent=file.name
- preview=false;$('preview').click()
-}
-music.onerror=()=>{$('track').textContent='TRACK UNAVAILABLE';preview=false;$('preview').textContent='▶'}
+function useMusic(){music.play().catch(()=>{})}
 function unlock(){
  base.play().catch(()=>{});useMusic()
  if(!ac&&window.AudioContext){
@@ -63,7 +42,7 @@ $('sound').onclick=()=>{muted=!muted;music.muted=muted;base.muted=muted;if(bus)b
 function say(s,len){feedback=s;until=t+len}
 function event(m){
  const g=ride
- if(m==='travel'){if(!personal&&g.floor===6){music.src='./after.mp3';useMusic()}tone(32,75,2.3,.32,'triangle');if(g.floor===8||g.floor===4)play('breath',.62,-.96)}
+ if(m==='travel'){tone(32,75,2.3,.32,'triangle');if(g.floor===8||g.floor===4)play('breath',.62,-.96)}
  if(m==='opening'){
   $('chapter').textContent=chapters[g.floor]
   $('chapter').hidden=false
@@ -110,25 +89,25 @@ function modal(label,title,copy,cta,action){
  panel.showModal()
 }
 function title(){
- panel.close();ride=null;ended=false;preview=false;$('preview').textContent='▶';music.pause();base.pause();ac?.suspend()
+ panel.close();ride=null;ended=false;music.pause();base.pause();ac?.suspend()
  $('address').textContent='CHICAGO, IL  /  03:16 AM'
  $('chapter').hidden=true;$('home').hidden=$('foot').hidden=false;$('hud').hidden=$('pause').hidden=true
  document.body.className=''
 }
 function begin(isDaily){
  if(!loaded)return
- if(!personal){music.src='./undertow.mp3'};unlock();daily=isDaily;ended=false;until=0
+ music.currentTime=0;unlock();daily=isDaily;ended=false;until=0
  ride=new Ride(daily?Math.floor(Date.now()/86400000):Math.floor(Math.random()*4294967296),event)
  document.body.className='playing';$('home').hidden=$('foot').hidden=true;$('hud').hidden=$('pause').hidden=false
  event('travel')
 }
-$('help').onclick=()=>modal('ASHLAND / LIFT 02','Night service',help,'BACK',title)
+$('help').onclick=()=>modal('ASHLAND / LIFT 02','Night service',help,'I understand',title)
 $('back').onclick=title
 $('start').onclick=()=>begin(false);$('daily').onclick=()=>begin(true)
 function pause(){
  if(!ride||ended||panel.open)return
  ride.call(false);base.pause();music.pause();ac?.suspend()
- modal('SERVICE INTERRUPTED','Paused',help,'RESUME',()=>{unlock();last=performance.now()})
+ modal('SERVICE INTERRUPTED','Paused',help,'Keep going',()=>{unlock();last=performance.now()})
 }
 $('pause').onclick=pause
 panel.oncancel=e=>{e.preventDefault();if(ride&&!ended)$('next').click();else title()}
@@ -144,7 +123,7 @@ function finish(){
  let story=dead?(g.ride?'Flash its face when it pries the doors apart.':g.press>0?'The doors jammed. Press Close three more times.':'Tap the crawler before it reaches the lift. Release CALL to slow it down.'):g.saved===11?'Eleven people step out. The empty lift goes back up to nine.':(11-g.saved)+' still upstairs. The call light comes back on.'
  if(g.cause==='impostor')story='You let a demon in. A twisted neck and no reflection give it away.'
  if(g.cause==='timeout')story='The crawler caught up. Choose LET IN for a reflection or REJECT for empty water.'
- modal((daily?'DAILY':'SHIFT')+' / '+g.score+' PTS / BEST '+best,name,story+'<br><br>'+g.saved+' of 11 aboard · '+g.perfect+' close calls · '+g.banished+' demons banished',daily?'RETRY TODAY':'RIDE AGAIN',()=>begin(daily))
+ modal((daily?'DAILY':'SHIFT')+' / '+g.score+' PTS / BEST '+best,name,story+'<br><br>'+g.saved+' of 11 aboard · '+g.perfect+' close calls · '+g.banished+' demons banished',daily?'Retry the daily':'Ride again',()=>begin(daily))
 }
 function close(){if(ride&&!panel.open&&!ended){if(ride.checking)ride.decide(false);else ride.close()}}
 $('close').onpointerdown=e=>{e.preventDefault();close()}
@@ -213,7 +192,7 @@ function hud(g){
  if(watch||g.phase!=='opening'&&!(g.phase==='open'&&g.t<2.25))$('chapter').hidden=true
  const open=g.phase==='open',atLift=open||g.phase==='opening'
  const danger=!watch&&!g.pending&&(g.phase==='jam'||g.phase==='breach'||open&&g.visible&&g.stage>=2)
- music.volume+=( (watch?.04:anger?.023:danger?.065:g.calling?.43:.23)-music.volume)*.11
+ music.volume+=( (watch?.04:anger?.023:danger?.065:g.calling?.47:.34)-music.volume)*.11
  $('address').textContent=(daily?'DAILY  /  ':'')+(g.floor===1?'G':'F'+g.floor)+'   ·   '+g.score+' PTS'+(g.chain>1?'  ×'+g.chain:'')
  const line=caption(g)
  if($('line').textContent!==line)$('line').textContent=line
@@ -243,6 +222,6 @@ function loop(now){
  }
  draw(t,ride,mouse)
 }
-ready.then(()=>{loaded=true;$('start').disabled=$('daily').disabled=false;$('start').textContent='START DESCENT';requestAnimationFrame(loop)}).catch(()=>{
+ready.then(()=>{loaded=true;$('start').disabled=$('daily').disabled=false;$('start').textContent='Begin descent';requestAnimationFrame(loop)}).catch(()=>{
  $('start').textContent='RETRY LOADING';$('start').disabled=false;$('start').onclick=()=>location.reload()
 })

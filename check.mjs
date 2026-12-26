@@ -12,8 +12,8 @@ for(const [width,height] of (cpu?[[390,844]]:[[1120,720],[390,844]])){
  const snap=n=>p.screenshot({path:'/tmp/ride'+(cpu?'cpu':'')+width+n+'.jpg'})
  await p.waitForSelector('#start:enabled')
  await p.waitForTimeout(500);await snap(0)
- await p.setInputFiles('#file','public/pressure.mp3')
- await p.waitForFunction(()=>document.querySelector('#track').textContent==='pressure.mp3')
+ assert.equal(await p.locator('input[type=file]').count(),0)
+ await p.tap('#sound');await p.tap('#sound')
  await p.tap('#start')
  const line=str=>p.waitForFunction(s=>document.querySelector('#line').textContent.includes(s),str,{timeout:24000})
  await line('waiting')
@@ -30,7 +30,7 @@ for(const [width,height] of (cpu?[[390,844]]:[[1120,720],[390,844]])){
  await p.tap('#close');await line('rescued')
  await p.tap('#pause');assert.equal(await p.textContent('#heading'),'Paused')
  assert.deepEqual(errors,[])
- console.log(width,'selected audio, called, hit, rescued, closed and paused')
+ console.log(width,'toggled audio, called, hit, rescued, closed and paused')
  await p.close()
 }
 }finally{await b.close()}
