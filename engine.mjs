@@ -15,7 +15,7 @@ export class Ride{
  }
  change(phase){this.phase=phase;this.t=0;this.emit(phase)}
  arrive(){
-  this.calling=false;this.floor--;this.speed=0;this.impact=0;this.beat=-1;this.hitIndex=-1;this.started=false;this.banked=false;this.quick=0;this.gap=0;this.visible=false;this.pending=0;this.stage=0
+  this.calling=false;this.floor--;this.lastDz=null;this.slide=this.slideSpeed=this.strength=0;this.speed=0;this.impact=0;this.beat=-1;this.hitIndex=-1;this.started=false;this.banked=false;this.quick=0;this.gap=0;this.visible=false;this.pending=0;this.stage=0
   this.delay=this.floor===9?.42:.18+this.rand()*.58
   this.garage=[7,4,2].includes(this.floor)
   this.total=[7,5,3].includes(this.floor)?2:1
@@ -34,7 +34,7 @@ export class Ride{
  advanceRunner(dt){
   const left=this.times[this.rescued]-this.elapsed
   const sprint=left<.48&&this.speed>.55
-  const stunned=this.hitIndex===this.rescued&&this.t-this.hitTime<.36
+  const stunned=this.hitIndex===this.rescued&&this.t-this.hitTime<.17+.23*this.strength
   const goal=stunned?.28*(this.calling?1:0):sprint?1.22:this.calling?1:0
   const accel=stunned?7:5
   const ramp=Math.min(dt,Math.abs(goal-this.speed)/accel)
@@ -43,10 +43,35 @@ export class Ride{
   this.speed=next
   if(this.elapsed<this.times[this.rescued])return
   this.elapsed=this.times[this.rescued]
-  this.rescued++;this.speed=0;this.committed=false
+  this.rescued++;this.lastDz=null;this.slide=this.slideSpeed=0;this.speed=0;this.committed=false
   if(this.rescued===this.total){this.calling=false;this.quick=1.15}
   this.saved++;this.film=Math.min(4,this.film+1)
   this.score+=200+this.streak*30;this.emit('board')
+ }
+ // Lateral mass-spring response. Integrate in small steps so 30 and 120 Hz
+ // clients get the same wall contact, rebound and recovery.
+ resolvePass(dt){
+  const {dz,z}=this.blocking
+  if(this.visible&&!this.pending&&this.hitIndex!==this.rescued&&Math.abs(dz)<.78&&z>1.25){
+   const relative=this.lastDz==null?0:(dz-this.lastDz)/dt
+   const closing=Math.max(0,-Math.sign(dz)*relative)
+   this.strength=.57+.43*clamp(closing/2.5)
+   this.hitIndex=this.rescued;this.hitTime=this.t
+   this.slideSpeed=4.9*this.strength
+   this.speed*=1-.63*this.strength
+   this.emit('shove')
+  }
+  this.lastDz=this.visible&&!this.pending?dz:null
+  const steps=Math.ceil(dt*120),h=dt/steps
+  for(let i=0;i<steps;i++){
+   this.slideSpeed-=(39*this.slide+9*this.slideSpeed)*h
+   this.slide+=h*this.slideSpeed
+   if(this.slide>.31){
+    this.slide=.31
+    if(this.slideSpeed>.6)this.emit('wall')
+    this.slideSpeed*=-.24
+   }
+  }
  }
  get gait(){
   return (6.4-this.depth)*3.61+(this.pending?(this.depth-this.startDepth)*7.22:0)
@@ -93,14 +118,16 @@ export class Ride{
   const dz=this.depth-z
   const proximity=active&&this.visible?smooth((2.15-Math.abs(dz))/1.18):0
   const age=this.t-this.hitTime
-  const force=active&&this.hitIndex===this.rescued?smooth(age/.17)*smooth((1.12-age)/.66):0
-  const path=side*(.39+.047*Math.sin(z*1.4)+.3*force+.14*proximity+.23*smooth((1.45-z)/1.3))
+  const force=active&&this.hitIndex===this.rescued?this.strength*smooth(age/.14)*smooth((.97-age)/.67):0
+  const path=side*(.39+.047*Math.sin(z*1.4)+this.slide+.14*proximity+.23*smooth((1.45-z)/1.3))
   const free=Math.sin((6.4-this.depth)*1.45)*(this.lane||0)*Math.min(1,Math.max(0,this.depth-1.3))*.96*(this.depth-.4)
   const x=this.pending?this.startX*(1-this.retreat):free
   // Keep the face inside the doorway while resolving lateral overlap.
   const limit=.105*Math.max(0,this.depth-.85)+.27*smooth((this.depth-2.3)/1.2)
-  const monsterX=side*Math.max(-limit,Math.min(x*side,Math.abs(path)-1.19*proximity))
-  const runnerX=side*Math.max(Math.abs(path),side*monsterX+1.19*proximity)
+  const clearance=1.19*proximity
+  const overlap=Math.max(0,x*side+clearance-Math.abs(path))
+  const monsterX=side*Math.max(-limit,Math.min(1.22-clearance,x*side-overlap*.58-.23*this.slide))
+  const runnerX=side*Math.max(Math.abs(path),side*monsterX+clearance)
   return {side,z,dz,runnerX,monsterX,force,proximity}
  }
  get target(){
@@ -195,12 +222,7 @@ export class Ride{
       if(this.impact>0)this.emit('plant')
      }
     }
-    if(this.visible&&!this.pending&&!this.ride&&this.rescued<this.total&&this.hitIndex!==this.rescued){
-     const {dz,z}=this.blocking
-     if(Math.abs(dz)<.78&&z>1.25){
-      this.hitIndex=this.rescued;this.hitTime=this.t;this.emit('shove')
-     }
-    }
+    if(!this.ride&&this.rescued<this.total)this.resolvePass(dt)
     if(this.pending>0){
      this.pending=Math.max(0,this.pending-dt)
      if(this.pending<=0){

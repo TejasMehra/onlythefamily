@@ -84,7 +84,8 @@ function event(m){
  if(m==='trust'){tone(520,816,.24,.15);say('Human • +50 • Keep calling',.8)}
  if(m==='refused')play('knock',.61)
  if(m==='flash'){tone(1070,42,.126,.39,'triangle');tone(2600,5400,.48,.027)}
- if(m==='shove'){say('Stumbling • Keep holding CALL',.56);play('knock',.49,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
+ if(m==='wall')play('knock',.38,g.blocking.side*.83,1.18)
+ if(m==='shove'){say('Stumbling • Keep holding CALL',.56);play('knock',.54*g.strength,g.blocking.side*.65,.78);play('breath',.46,g.blocking.side*.65,1.25)}
  if(m==='repel')play('steps',.58,0,1.38)
  if(m==='sealed'&&g.rescued){
   play('rage',g.rescued===g.total?.85:.53,0,.84+.055*(g.floor%5))

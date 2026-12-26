@@ -80,7 +80,7 @@ export function crew(scene){
  root.visible=false;scene.add(root)
  return (g,t)=>{
   root.visible=false
-  if(g.phase!=='open'||g.rescued===g.total)return false
+  if(!['open','closing'].includes(g.phase)||g.rescued===g.total)return false
   const left=g.times[g.rescued]-g.elapsed
   if(left>4.9)return false
   const id=((g.bait?5:0)+[0,0,10,8,7,5,4,2,1,0][g.floor]+g.rescued)%11,side=(g.person+g.rescued)%2?1:-1
@@ -95,18 +95,19 @@ export function crew(scene){
   root.visible=true
   root.scale.set(scale*(.98+.035*(id%3)),scale,scale)
   root.position.set(path+drive*.022,-.018-.21*force+Math.sin(2*phase)*.038*run,-depth)
-  root.rotation.set(.14*force,side*(.41*dodge-.08+.51*force),-side*(.29*force+.12*dodge))
+  const brace=Math.max(0,g.slideSpeed)*.05
+  root.rotation.set(.14*force,side*(.41*dodge-.08+.51*force),-side*(.29*force+.12*dodge+brace*.38))
   rotate('Pelvis',0,drive*.115*run,.038*Math.sin(phase))
   rotate('Spine1',.18+.13*run+.38*force,-drive*.26*run,.035*Math.sin(phase+.8))
   rotate('Spine2',.082,.13*Math.sin(t*3))
-  rotate('Head',-.27+.06*Math.cos(2*phase),side*(.13-.67*force-.28*dodge)+.11*drive,side*(.31*force-.08))
+  rotate('Head',-.27+.06*Math.cos(2*phase),side*(.13-.67*force-.28*dodge)+.11*drive,side*(.31*force-.08-brace))
   rotate('MJaw',.21+.065*Math.sin(t*7))
   for(const s of [-1,1]){
    const prefix=s===1?'L_':'R_',a=s*drive*run
    rotate(prefix+'Thigh',-.12-.21*run-.46*force-.68*a,0,-s*.075)
    rotate(prefix+'Calf',.15+.18*run+.88*force+1.17*run*Math.max(0,s*Math.cos(phase)))
    rotate(prefix+'Foot',-.1+.23*a-.37*force)
-   rotate(prefix+'UpperArm',.19+.23*run+.8*a,.18*s,-s*(.59+.055*a-1.14*force))
+   rotate(prefix+'UpperArm',.19+.23*run+.8*a,.18*s,-s*(.59+.055*a-1.14*force+(side===s?brace:0)))
    // Arms hang in the rotated upper-arm frame. Fold forearms toward the sternum.
    rotate(prefix+'Forearm',-.45-.65*run-.18*a,-s*.19,-s*.15)
    rotate(prefix+'Hand',0,-s*.15,-s*.125)

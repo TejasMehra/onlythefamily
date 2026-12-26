@@ -112,7 +112,7 @@ function hallway(t,g,mouse){
  }
  c.restore()
  if(g.checking){threshold(g,t);c.restore();return}
- if(g.visible||g.phase==='jam'||g.phase==='open')figure(g,t,mouse)
+ if(g.visible||['open','jam','closing'].includes(g.phase))figure(g,t,mouse)
  const [mx,my]=aim(mouse.x,mouse.y)
  let beam=c.createRadialGradient(mx*674,my*701,10,mx*674,my*701,340)
  beam.addColorStop(0,'#03040622');beam.addColorStop(.58,'#02040374');beam.addColorStop(1,'#020304a8')

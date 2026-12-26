@@ -91,3 +91,19 @@ const saved=visitor(4,true)
 saved.decide(false);assert.equal(saved.banished,1);assert.ok(saved.calling&&!saved.bait)
 const late=visitor(3,false)
 late.tick(10);assert.equal(late.cause,'timeout')
+
+// A faster approach transfers more lateral momentum. The wall bounds
+// the runner without letting the two centres cross during a close pass.
+function shove(step,closing){
+ const g=new Ride(4)
+ g.arrive();g.tick(1.1);g.appear();g.stage=1;g.period=g.delay=1
+ g.elapsed=g.first-1.38;g.lastDz=g.blocking.dz+step*closing
+ for(let i=0;i<.1/step;i++){
+  g.resolvePass(step)
+  const {runnerX,monsterX}=g.blocking
+  assert.ok(Math.abs(runnerX)<=1.221&&Math.abs(runnerX-monsterX)>=1.18)
+ }
+ return g.slide
+}
+assert.ok(shove(1/60,2.2)>shove(1/60,.2))
+assert.ok(Math.abs(shove(1/30,1)-shove(1/120,1))<.002)
